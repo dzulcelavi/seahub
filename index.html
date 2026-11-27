@@ -1,0 +1,1383 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F2F2F2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="SeaHub">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}</style>
+</head><body>
+<title>SeaHub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Plus+Jakarta+Sans:wght@800&family=Space+Grotesk:wght@700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: one phone-sized app screen. Full screen on phones, a framed 390x844 device on larger screens. Light theme only, by design. */
+:root{
+  color-scheme:light;
+  --navy:#0E4F7A; --navy-2:#13608F; --teal:#1670A6; --shallows:#F0C27A; --orange:#1670A6; --seablue:#1E88C7; --amber:#C7881E; --amber-soft:#FBF0DD; --amber-ink:#8A5A0F;
+  --bg:#F2F2F2; --card:#FFFFFF; --soft:#EEF2F4; --ink:#0F2230; --muted:#6B7C88; --line:#E3E8EB;
+  --teal-soft:#E4F1FA; --orange-soft:#FBF0DD; --good:#16865A; --good-soft:#E2F4EB; --warn:#A86A00; --warn-soft:#FBF1DC; --bad:#C2372B; --bad-soft:#FBE6E3;
+  --wa:#1FA45A; --water:#DDEEF3; --land:#E4EAE0;
+  --f-display:"Sora", "Segoe UI", system-ui, sans-serif;
+  --f-body:"Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --r:16px;
+  /* aliases used by app markup */
+  --surface:var(--card); --surface-2:var(--soft); --chip:var(--soft); --sea:var(--teal); --sea-soft:var(--teal-soft); --accent:var(--orange); --accent-ink:#fff;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;background:#F2F2F2}
+:root{padding-top:0!important;padding-bottom:0!important}
+body{color:var(--ink);font-family:var(--f-body);font-size:14.5px;line-height:1.45;-webkit-font-smoothing:antialiased}
+a{color:var(--teal)}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{font-family:var(--f-display);line-height:1.2;text-wrap:balance;margin:0;letter-spacing:-.01em}
+h1{font-size:22px;font-weight:700}
+.row > div > h1{font-size:18px}
+h2{font-size:17px;font-weight:600}
+h3{font-size:15px;font-weight:600}
+.mono{font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.xs{font-size:12px}
+.eyebrow{font-size:12px;font-weight:600;color:var(--muted)}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+
+/* device */
+.device{position:relative;width:100%;height:100%;background:var(--bg);overflow:hidden;display:flex;flex-direction:column}
+@media (min-width:560px) and (min-height:640px){
+  body{display:grid;place-items:center;padding:20px}
+  .device{width:390px;height:min(844px,calc(100vh - 40px));border-radius:44px;box-shadow:0 0 0 10px #061520,0 24px 70px rgba(0,0,0,.5)}
+}
+.scroller{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.scroller::-webkit-scrollbar{display:none}
+.scroller.locked{overflow-y:hidden;touch-action:pan-x}
+
+/* app bar (inner pages) */
+.appbar{flex:none;background:var(--card);display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;border-bottom:1px solid var(--line);min-height:56px}
+.appbar .bk{width:36px;height:36px;border-radius:12px;border:0;background:var(--soft);display:grid;place-items:center;cursor:pointer;color:var(--ink);text-decoration:none}
+.appbar .ttl{font-family:var(--f-display);font-weight:600;font-size:16px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.appbar.home{display:none}
+
+/* page */
+main{padding:16px 16px 90px;display:flex;flex-direction:column;gap:18px}
+main.home{padding-top:0;gap:12px}
+main.home section.stack{gap:10px}
+main.home{padding-bottom:calc(178px + env(safe-area-inset-bottom,0px))}
+.adslot{position:absolute;left:16px;right:16px;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:15;display:flex;flex-direction:column;gap:6px}
+.adslot .pcard{min-height:0;height:86px;padding:12px 16px;gap:4px}
+.adslot .pcard h3{font-size:15.5px}
+.adslot .pcard .from b{font-size:16px}
+.adslot .dots i{width:5px;height:5px}.adslot .dots i.on{width:14px}
+main.home.c1 .homehead{padding-bottom:36px;gap:8px}
+main.home.c1 .homehead .tagline{font-size:19px}
+main.home.c1 .mf{min-height:54px;padding:10px}
+main.home.c1 .mf .ico{width:38px;height:38px}
+main.home.c1 .ig .ico{width:40px;height:40px}
+main.home.c1 .icongrid{gap:8px 6px}
+main.home.cp .pcard{min-height:0;padding:12px 16px;gap:6px}
+main.home.cp .pcard h3{font-size:15px}
+main.home.cp .pcard .from b{font-size:16px}
+main.home.cp #promo-dots{display:none}
+main.home.c2 .homehead .tagline{display:none}
+main.home.c2 .homehead{padding-bottom:34px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.between{justify-content:space-between}
+.stack{display:flex;flex-direction:column;gap:12px}
+.grid{display:grid;gap:12px;grid-template-columns:1fr}
+.grid > *{min-width:0}
+.two{display:grid;gap:18px;grid-template-columns:1fr}
+.two > *{min-width:0}
+.card{background:var(--card);border-radius:var(--r);padding:16px;min-width:0;box-shadow:0 1px 2px rgba(15,34,48,.04)}
+.card.tight{padding:12px}
+.card.link{cursor:pointer}
+.card.link:active{transform:scale(.99)}
+.sect-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.sect-head a{font-size:13px;font-weight:600;text-decoration:none}
+hr.rule{border:0;border-top:1px solid var(--line);margin:2px 0}
+.backlink{display:none}
+
+/* buttons, chips */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;background:var(--soft);border-radius:12px;padding:11px 16px;font-weight:600;font-size:14px;cursor:pointer;text-decoration:none;color:var(--ink);white-space:nowrap}
+.btn.primary{background:var(--orange);color:#fff}
+.btn.sea{background:var(--navy);color:#fff}
+.btn.ghost{background:transparent;color:var(--teal);padding-inline:6px}
+.btn.sm{padding:7px 12px;font-size:13px;border-radius:10px}
+.btn.block{width:100%}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips.scroll{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px}
+.chips.scroll::-webkit-scrollbar{display:none}
+.chip{border:0;background:var(--card);border-radius:999px;padding:7px 14px;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap;color:var(--ink)}
+.chip.on{background:var(--navy);color:#fff}
+.pill{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:3px 9px;font-size:11.5px;font-weight:600;white-space:nowrap;background:var(--soft);color:var(--muted)}
+.pill.good{background:var(--good-soft);color:var(--good)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.bad{background:var(--bad-soft);color:var(--bad)}
+.pill.sea{background:var(--teal-soft);color:var(--teal)}
+.pill.feat{background:var(--amber-soft);color:var(--amber-ink)}
+.pill.wa{background:var(--good-soft);color:var(--wa)}
+.verified{display:inline-flex;align-items:center;gap:3px;color:var(--teal);font-size:12px;font-weight:600;white-space:nowrap}
+.stars{color:var(--orange);white-space:nowrap}
+
+.seg{display:flex;background:var(--soft);border-radius:12px;padding:3px;gap:2px;overflow-x:auto;scrollbar-width:none}
+.seg button{flex:1;border:0;background:transparent;padding:8px 10px;border-radius:10px;font-weight:600;font-size:13px;color:var(--muted);cursor:pointer;white-space:nowrap}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(15,34,48,.1)}
+
+.field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.field label{font-size:12px;font-weight:600;color:var(--muted)}
+.field input,.field select,.field textarea{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:11px 12px;width:100%;min-width:0;appearance:none;-webkit-appearance:none}
+.mini{border:0;background:transparent;font-weight:600;font-size:13px;color:var(--teal);cursor:pointer}
+.field select{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 17px) 50%,calc(100% - 12px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:30px}
+.field textarea{min-height:84px;resize:vertical}
+.fgrid{display:grid;gap:10px;grid-template-columns:1fr 1fr}
+.fgrid > .field:only-child{grid-column:1/-1}
+
+/* home header */
+.homehead{background:#F2F2F2;color:var(--ink);margin:0 -16px;padding:calc(6px + env(safe-area-inset-top,0px)) 20px 40px;gap:12px;border-radius:0 0 28px 28px;display:flex;flex-direction:column;gap:18px;position:relative;overflow:hidden}
+.homehead .wm{display:flex;align-items:center;gap:6px;font-size:28px;line-height:1;letter-spacing:-.01em}
+.wm .sea{font-family:"Plus Jakarta Sans",var(--f-body);font-weight:800;color:#1E88C7}
+.wm .hub{font-family:"Space Grotesk",var(--f-body);font-weight:700;color:#C7881E}
+.homehead .tagline{font-family:var(--f-display);font-weight:500;font-size:22px;line-height:1.2}
+.homehead .tagline span{color:var(--seablue)}
+.hpill{display:inline-flex;align-items:center;gap:6px;border:0;background:#fff;color:var(--ink);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;cursor:pointer}
+.homehead .rings{position:absolute;right:-60px;top:-40px;opacity:.10;pointer-events:none}
+.searchbar{margin:-34px 4px 0;background:var(--card);border-radius:20px;box-shadow:0 8px 24px rgba(10,58,87,.12);display:flex;align-items:center;gap:10px;padding:15px 18px;color:var(--muted);cursor:pointer;position:relative;z-index:1;border:0;width:calc(100% - 8px);text-align:left;font-size:14.5px}
+.searchbar svg{color:var(--teal);flex:none}
+
+.mainfeat{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mf{background:var(--card);border-radius:18px;padding:12px;display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);min-width:0;min-height:64px}
+.mf .ico{flex:none;width:44px;height:44px;border-radius:13px;display:grid;place-items:center}
+.mf b{font-weight:600;font-size:14px;line-height:1.25}
+.mf small{display:block;font-size:11.5px;color:var(--muted);font-weight:500;margin-top:2px}
+.icongrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 6px}
+.ig{display:flex;flex-direction:column;align-items:center;gap:6px;text-decoration:none;color:var(--ink);font-size:11.5px;font-weight:500;text-align:center;line-height:1.2;cursor:pointer;background:none;border:0;padding:0}
+.ig .ico{width:46px;height:46px;border-radius:14px;background:var(--card);display:grid;place-items:center;box-shadow:0 1px 2px rgba(15,34,48,.06)}
+.dots{display:flex;gap:4px;justify-content:center}
+.dots i{width:6px;height:6px;border-radius:3px;background:var(--line)}
+.dots i.on{width:18px;background:var(--teal)}
+
+.promo{scroll-snap-type:x mandatory;display:grid;grid-auto-flow:column;grid-auto-columns:100%;gap:12px;overflow-x:auto;scrollbar-width:none}
+.promo::-webkit-scrollbar{display:none}
+.pcard{scroll-snap-align:start;background:linear-gradient(135deg,#0E4F7A 0%,#1670A6 100%);color:#fff;border-radius:20px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;cursor:pointer;min-height:132px;position:relative;overflow:hidden}
+.pcard .who{color:var(--shallows);font-size:12.5px;font-weight:600}
+.pcard .tag{position:absolute;right:14px;top:14px;background:rgba(255,255,255,.14);border-radius:8px;padding:3px 8px;font-size:11px;font-weight:600}
+.pcard h3{font-size:18px;color:#fff;max-width:85%}
+.pcard .bot{display:flex;justify-content:space-between;align-items:flex-end;margin-top:auto}
+.pcard .dur{background:rgba(255,255,255,.14);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600}
+.pcard .from{font-size:12px;opacity:.8}
+.pcard .from b{font-family:var(--f-display);font-size:19px;opacity:1;color:#fff;margin-left:4px}
+
+.ticker{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px}
+.ticker::-webkit-scrollbar{display:none}
+.tick{flex:none;background:var(--card);border-radius:16px;padding:12px 14px;min-width:168px;cursor:pointer}
+.tick .lane{font-size:11.5px;color:var(--muted);font-weight:600}
+.tick .v{font-family:var(--f-display);font-weight:600;font-size:16px}
+.up{color:var(--bad)} .down{color:var(--good)}
+
+.hscroll{display:grid;grid-auto-flow:column;grid-auto-columns:240px;gap:12px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px}
+.hscroll::-webkit-scrollbar{display:none}
+
+/* listing cards */
+.lcard{display:flex;flex-direction:column;gap:8px;padding:0;overflow:hidden}
+.lcard .art{background:var(--water);aspect-ratio:2/1;max-width:100%;position:relative}
+.lcard .art svg{display:block;width:100%;height:100%}
+.lcard .art .tags{position:absolute;left:10px;top:10px;display:flex;gap:4px}
+.lcard .body{padding:2px 14px 14px;display:flex;flex-direction:column;gap:6px}
+.price{font-family:var(--f-display);font-weight:600;font-size:19px;letter-spacing:-.01em}
+.price.lg{font-size:26px}
+.meta{display:flex;gap:2px 10px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+.meta svg{vertical-align:-2px}
+.fresh{font-size:11.5px;color:var(--muted);display:inline-flex;gap:4px;align-items:center}
+.fresh.old{color:var(--warn)}
+
+.qcard{display:grid;gap:10px;grid-template-columns:1fr}
+.qtop{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.qprov{display:flex;gap:10px;align-items:center;min-width:0}
+.qprov > div{min-width:0}
+.avatar{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-family:var(--f-display);font-weight:600;font-size:13px;color:#fff}
+.qprice{text-align:right;flex:none}
+.brk{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+.brk td{padding:7px 0;border-bottom:1px solid var(--line)}
+.brk td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.brk tr.tot td{border-bottom:0;font-weight:700;padding-top:9px}
+.brk .code{font-size:10.5px;font-weight:600;color:var(--teal);background:var(--teal-soft);border-radius:5px;padding:1px 5px;margin-right:6px}
+details summary{list-style:none}
+details summary::-webkit-details-marker{display:none}
+.vsmkt{font-size:12px;font-weight:600}
+
+.estband{display:flex;flex-direction:column;gap:8px}
+.bar{position:relative;height:8px;background:var(--soft);border-radius:6px;margin:4px 0}
+.bar .rng{position:absolute;top:0;bottom:0;background:var(--teal-soft);border:1px solid var(--teal);border-radius:6px}
+.bar .mk{position:absolute;top:-4px;width:4px;height:16px;background:var(--orange);border-radius:2px;margin-left:-2px}
+.bar .md{position:absolute;top:-2px;width:2px;height:12px;background:var(--teal);margin-left:-1px}
+
+.specs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.specs div{background:var(--soft);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.specs span:first-child{font-size:11.5px;color:var(--muted);font-weight:500}
+.specs span:last-child{font-weight:600;font-size:13.5px;overflow-wrap:anywhere}
+
+.slots{height:6px;background:var(--soft);border-radius:4px;overflow:hidden}
+.slots i{display:block;height:100%;background:var(--teal);border-radius:4px}
+
+.tablewrap{overflow-x:auto}
+table.data{border-collapse:collapse;width:100%;font-size:13px}
+table.data th{text-align:left;font-size:11.5px;color:var(--muted);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.data td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+
+.tl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.tl li{display:grid;grid-template-columns:22px 1fr;gap:12px;position:relative;padding-bottom:16px}
+.tl li:not(:last-child)::before{content:"";position:absolute;left:10px;top:22px;bottom:0;width:2px;background:var(--line)}
+.tl li.done:not(:last-child)::before{background:var(--teal)}
+.tl .dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);background:var(--card);display:grid;place-items:center;font-size:11px}
+.tl li.done .dot{background:var(--teal);border-color:var(--teal);color:#fff}
+.tl li.now .dot{border-color:var(--orange)}
+.tl li.now .dot::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--orange)}
+
+.chat{display:flex;flex-direction:column;gap:8px}
+.msg{max-width:82%;padding:10px 13px;border-radius:16px 16px 16px 4px;background:var(--card);font-size:14px}
+.msg.me{align-self:flex-end;background:var(--navy);color:#fff;border-radius:16px 16px 4px 16px}
+.msg.me .t{color:rgba(255,255,255,.7)}
+.msg .t{font-size:11px;color:var(--muted);margin-top:3px;display:flex;gap:5px;align-items:center}
+.thread-row{display:grid;grid-template-columns:38px 1fr auto;gap:12px;align-items:center;padding:12px 2px;border-bottom:1px solid var(--line);cursor:pointer}
+.thread-row:last-child{border-bottom:0}
+.thread-row .prev{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;color:var(--muted)}
+.unread{width:9px;height:9px;border-radius:50%;background:var(--orange)}
+.wa-bubble{background:var(--card);border-radius:16px;padding:12px 14px;font-size:13.5px;display:flex;gap:10px}
+.wa-bubble .waic{flex:none;width:32px;height:32px;border-radius:10px;background:var(--good-soft);color:var(--wa);display:grid;place-items:center}
+.wa-bubble b{font-weight:600}
+
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpi{background:var(--card);border-radius:var(--r);padding:12px 14px}
+.kpi .v{font-family:var(--f-display);font-weight:600;font-size:20px}
+.kpi .l{font-size:12px;color:var(--muted)}
+.empty{background:var(--card);border-radius:var(--r);padding:24px;text-align:center;color:var(--muted);font-size:13.5px}
+
+/* tab bar */
+.tabbar{position:absolute;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-radius:22px 22px 0 0;display:flex;padding:6px 10px calc(6px + env(safe-area-inset-bottom,0px));box-shadow:0 -4px 20px rgba(10,58,87,.08)}
+.tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 7px;text-decoration:none;color:var(--muted);font-size:11px;font-weight:600;position:relative;border-radius:18px}
+.tabbar a.on{color:var(--navy);background:var(--teal-soft)}
+.tabbar svg{width:22px;height:22px}
+.badge-dot{position:absolute;top:3px;left:calc(50% + 5px);min-width:17px;height:17px;border-radius:9px;background:var(--orange);color:#fff;font-size:10px;font-weight:700;display:grid;place-items:center;padding:0 4px;border:2px solid var(--card)}
+
+/* sheet + toast */
+.scrim{position:absolute;inset:0;background:rgba(6,21,32,.45);z-index:40;display:flex;align-items:flex-end}
+.sheet{background:var(--card);width:100%;max-height:88%;overflow-y:auto;border-radius:24px 24px 0 0;padding:18px 18px calc(22px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px}
+.sheet .grab{width:40px;height:4px;border-radius:2px;background:var(--line);align-self:center;margin-top:-6px}
+.toast{position:absolute;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px));background:var(--ink);color:#fff;padding:12px 16px;border-radius:14px;font-size:13.5px;font-weight:500;z-index:50;text-align:center}
+
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--card);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:6px;text-decoration:none;color:var(--ink);min-width:0}
+.tile .ti{width:40px;height:40px;border-radius:12px;background:var(--teal-soft);color:var(--teal);display:grid;place-items:center}
+.tile b{font-weight:600;font-size:14px}
+.tile span{font-size:12px;color:var(--muted)}
+
+.mapbox{border-radius:14px;overflow:hidden;background:var(--water)}
+.mapbox svg{display:block;width:100%;height:auto}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--good)}
+.live::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--good);animation:pulse 1.6s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(22,134,90,.35)}70%{box-shadow:0 0 0 8px rgba(22,134,90,0)}100%{box-shadow:0 0 0 0 rgba(22,134,90,0)}}
+@media (prefers-reduced-motion:reduce){.live::before{animation:none}}
+.chart svg{display:block;width:100%;height:auto}
+.demo-note{font-size:11.5px;color:var(--muted);text-align:center}
+.stepper{display:flex;align-items:center;border-radius:12px;overflow:hidden;background:var(--soft);width:max-content}
+.stepper button{border:0;background:transparent;width:42px;height:42px;font-size:18px;cursor:pointer}
+.stepper span{min-width:40px;text-align:center;font-weight:700}
+.opt{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--line);border-radius:14px;padding:12px;cursor:pointer}
+.opt input{margin-top:3px;accent-color:var(--teal)}
+.opt.on{border-color:var(--teal);background:var(--teal-soft)}
+.rolelist{display:flex;flex-direction:column;gap:6px}
+.rolelist button{display:flex;align-items:center;justify-content:space-between;gap:10px;border:0;background:var(--soft);border-radius:14px;padding:12px 14px;text-align:left;cursor:pointer}
+.rolelist button.on{background:var(--teal-soft);outline:1.5px solid var(--teal)}
+.rolelist small{display:block;color:var(--muted);font-size:12px}
+.menu{background:var(--card);border-radius:var(--r);overflow:hidden}
+.menu a,.menu button{display:flex;align-items:center;gap:12px;padding:14px 16px;border:0;background:none;width:100%;text-align:left;text-decoration:none;color:var(--ink);font-weight:500;cursor:pointer;border-bottom:1px solid var(--line)}
+.menu > :last-child{border-bottom:0}
+.menu .mi{width:34px;height:34px;border-radius:10px;background:var(--teal-soft);color:var(--teal);display:grid;place-items:center;flex:none}
+.menu .mi svg{width:18px;height:18px}
+.menu .chev{margin-left:auto;color:var(--muted)}
+</style>
+
+<div class="device" id="device">
+  <header class="appbar" id="appbar"></header>
+  <div class="scroller" id="scroller"><main id="app"></main></div>
+  <nav class="tabbar" id="tabbar"></nav>
+  <div id="sheet" class="scrim" hidden></div>
+  <div id="toast" class="toast" hidden></div>
+</div>
+
+<script>
+(() => {
+'use strict';
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let seed = 20261127;
+const rnd = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const ri = (a, b) => Math.floor(a + rnd() * (b - a + 1));
+const pick = arr => arr[Math.floor(rnd() * arr.length)];
+const shuffle = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const DAY = 864e5;
+const NOW = Date.now();
+const nf0 = new Intl.NumberFormat('en-SG', {maximumFractionDigits:0});
+const nf2 = new Intl.NumberFormat('en-SG', {minimumFractionDigits:2, maximumFractionDigits:2});
+const money = (v, cur='USD', dp) => `${cur} ${(dp || (Math.abs(v) < 20 && v % 1)) ? nf2.format(v) : nf0.format(Math.round(v))}`;
+const short = (v, cur='USD') => v >= 1e6 ? `${cur} ${(v/1e6).toFixed(v >= 1e7 ? 1 : 2)}M` : v >= 1e4 ? `${cur} ${nf0.format(Math.round(v/1e3))}k` : money(v, cur);
+const dfmt = ts => new Date(ts).toLocaleDateString('en-SG', {day:'numeric', month:'short'});
+const dfmtY = ts => new Date(ts).toLocaleDateString('en-SG', {day:'numeric', month:'short', year:'numeric'});
+const ago = ts => { const d = Math.floor((NOW - ts) / DAY); return d <= 0 ? 'today' : d === 1 ? 'yesterday' : `${d} days ago`; };
+const mins = m => m < 60 ? `${m} min` : `${(m/60).toFixed(m < 600 ? 1 : 0)} h`;
+const starStr = r => '★★★★★'.slice(0, Math.round(r)) + '☆☆☆☆☆'.slice(0, 5 - Math.round(r));
+let uid = 1000; const nid = p => `${p}${++uid}`;
+
+/* ---------- reference data ---------- */
+const LOC = {
+  SGSIN:{n:'Singapore',c:'SG',lat:1.26,lon:103.84}, MYPKG:{n:'Port Klang',c:'MY',lat:3.0,lon:101.39}, MYTPP:{n:'Tanjung Pelepas',c:'MY',lat:1.36,lon:103.55},
+  MYPGU:{n:'Pasir Gudang',c:'MY',lat:1.45,lon:103.9}, MYPEN:{n:'Penang',c:'MY',lat:5.41,lon:100.35}, MYKUA:{n:'Kuantan',c:'MY',lat:3.97,lon:103.43},
+  MYKEM:{n:'Kemaman',c:'MY',lat:4.24,lon:103.45}, MYBTU:{n:'Bintulu',c:'MY',lat:3.26,lon:113.07}, MYKCH:{n:'Kuching',c:'MY',lat:1.56,lon:110.35},
+  MYBKI:{n:'Kota Kinabalu',c:'MY',lat:5.98,lon:116.07}, MYLBU:{n:'Labuan',c:'MY',lat:5.28,lon:115.24}, MYMIR:{n:'Miri',c:'MY',lat:4.4,lon:113.98},
+  IDBTH:{n:'Batam',c:'ID',lat:1.1,lon:104.0},
+  CNSHA:{n:'Shanghai',c:'CN'}, CNYTN:{n:'Yantian',c:'CN'}, HKHKG:{n:'Hong Kong',c:'HK'}, VNSGN:{n:'Ho Chi Minh City',c:'VN'}, THLCH:{n:'Laem Chabang',c:'TH'},
+  INNSA:{n:'Nhava Sheva',c:'IN'}, AEJEA:{n:'Jebel Ali',c:'AE'}, NLRTM:{n:'Rotterdam',c:'NL'}, AUSYD:{n:'Sydney',c:'AU'}, JPTYO:{n:'Tokyo',c:'JP'}, USLAX:{n:'Los Angeles',c:'US'},
+  SIN:{n:'Singapore Changi (SIN)',c:'SG'}, KUL:{n:'Kuala Lumpur Intl (KUL)',c:'MY'}, PEN:{n:'Penang Intl (PEN)',c:'MY'}, FRA:{n:'Frankfurt (FRA)',c:'DE'}, PVG:{n:'Shanghai Pudong (PVG)',c:'CN'}, HKG:{n:'Hong Kong (HKG)',c:'HK'}, NRT:{n:'Tokyo Narita (NRT)',c:'JP'},
+  SGTUA:{n:'Singapore (Tuas)',c:'SG'}, MYJHB:{n:'Johor Bahru',c:'MY'}, MYKUL:{n:'Kuala Lumpur',c:'MY'}, MYPNG:{n:'Penang (Prai)',c:'MY'}, MYPKL:{n:'Port Klang (Westports)',c:'MY'}
+};
+const locName = id => LOC[id]?.n || id;
+const MODES = {FCL:'Ocean FCL', LCL:'Ocean LCL', AIR:'Air', TRUCK:'Trucking'};
+const UNIT = {FCL:'per 40HC', LCL:'per cbm', AIR:'per kg', TRUCK:'per 40ft trip'};
+
+/* lanes: [mode, origin, dest, base, currency, transit days, typical qty for estimate] */
+const LANES = [
+  ['FCL','SGSIN','CNSHA',360,'USD',6],['FCL','SGSIN','CNYTN',320,'USD',5],['FCL','SGSIN','HKHKG',290,'USD',4],['FCL','SGSIN','NLRTM',2380,'USD',27],
+  ['FCL','SGSIN','AEJEA',820,'USD',13],['FCL','SGSIN','INNSA',640,'USD',10],['FCL','SGSIN','AUSYD',1150,'USD',12],['FCL','SGSIN','USLAX',2950,'USD',19],
+  ['FCL','SGSIN','JPTYO',520,'USD',8],['FCL','SGSIN','THLCH',240,'USD',3],['FCL','MYPKG','CNSHA',410,'USD',8],['FCL','MYPKG','AEJEA',900,'USD',12],
+  ['FCL','MYPKG','NLRTM',2290,'USD',26],['FCL','MYPEN','CNYTN',450,'USD',7],['FCL','MYTPP','NLRTM',2250,'USD',25],['FCL','MYPKG','VNSGN',280,'USD',4],
+  ['FCL','SGSIN','MYKCH',620,'USD',3],['FCL','SGSIN','MYBTU',680,'USD',4],
+  ['LCL','SGSIN','CNSHA',18,'USD',9],['LCL','MYPKG','SGSIN',22,'USD',4],['LCL','SGSIN','AUSYD',45,'USD',15],
+  ['AIR','SIN','FRA',3.9,'USD',2],['AIR','SIN','PVG',2.1,'USD',1],['AIR','KUL','HKG',1.8,'USD',1],['AIR','PEN','NRT',2.6,'USD',2],
+  ['TRUCK','SGTUA','MYJHB',650,'SGD',1],['TRUCK','SGTUA','MYKUL',1850,'SGD',2],['TRUCK','MYPKL','MYKUL',750,'MYR',1],['TRUCK','MYPNG','SGTUA',2600,'SGD',3]
+];
+const laneKey = l => `${l[0]}:${l[1]}-${l[2]}`;
+
+const VTYPES = {
+  tug:{n:'Tug', art:'tug', p0:1.4e6, sizeU:'BHP', sz:[1200,5000], ref:3200},
+  barge:{n:'Flat top barge', art:'barge', p0:0.95e6, sizeU:'ft', sz:[180,330], ref:300},
+  ahts:{n:'AHTS', art:'osv', p0:4.2e6, sizeU:'BHP', sz:[3000,8000], ref:5150},
+  psv:{n:'PSV', art:'osv', p0:5.5e6, sizeU:'DWT', sz:[1500,4500], ref:3200},
+  crew:{n:'Crew boat', art:'crew', p0:1.1e6, sizeU:'m LOA', sz:[30,50], ref:40},
+  lct:{n:'Landing craft', art:'lct', p0:2.0e6, sizeU:'m LOA', sz:[45,85], ref:65},
+  tanker:{n:'Product tanker', art:'tanker', p0:4.6e6, sizeU:'DWT', sz:[3000,12000], ref:6500},
+  bulk:{n:'Bulk carrier', art:'bulk', p0:12e6, sizeU:'DWT', sz:[28000,63000], ref:45000}
+};
+
+/* ---------- companies ---------- */
+const COLORS = ['#0b4f6c','#7a3e9d','#1d7f47','#b45309','#9f1239','#1e40af','#0f766e','#6b4f1d','#334155','#be4d25'];
+const C = [];
+const addCo = (id, name, country, roles, extra={}) => C.push(Object.assign({id, name, country, roles, status:'verified', regType: country==='SG'?'UEN':'SSM',
+  regNo: country==='SG' ? `${ri(2005,2022)}${ri(10000,99999)}${pick('KMNRWZ'.split(''))}` : `${ri(2005,2022)}01${ri(100000,999999)} (${ri(100000,1499999)}-${pick('AHKMPVWX'.split(''))})`,
+  rating: +(3.9 + rnd()*1.05).toFixed(1), ratingCount: ri(8,140), respMins: pick([12,18,24,35,42,55,75,95,140,210]), deals: ri(14,420),
+  since: ri(2009,2021), color: COLORS[C.length % COLORS.length], plan: roles.some(r => ['forwarder','broker','nvocc'].includes(r)) ? pick(['Pro','Pro','Business']) : 'Free',
+  city: country==='SG' ? 'Singapore' : pick(['Port Klang','Johor Bahru','Penang','Kuala Lumpur','Kemaman','Miri'])}, extra));
+addCo('co1','Straits Cargo Logistics Pte Ltd','SG',['forwarder'],{rating:4.8,respMins:18,city:'Singapore'});
+addCo('co2','Lion City Freight Pte Ltd','SG',['forwarder']);
+addCo('co3','Merlion Global Forwarding Pte Ltd','SG',['forwarder']);
+addCo('co4','Klang Gateway Logistics Sdn Bhd','MY',['forwarder'],{city:'Port Klang'});
+addCo('co5','Penang Bay Freight Sdn Bhd','MY',['forwarder'],{city:'Penang'});
+addCo('co6','Johor Link Haulage Sdn Bhd','MY',['forwarder'],{city:'Johor Bahru'});
+addCo('co7','Equator Air Cargo Pte Ltd','SG',['forwarder']);
+addCo('co8','Tanjong Box Lines Pte Ltd','SG',['nvocc'],{rating:4.6,respMins:24});
+addCo('co9','Selat Container Services Sdn Bhd','MY',['nvocc'],{city:'Port Klang'});
+addCo('co10','Orient Slot Partners Pte Ltd','SG',['nvocc']);
+addCo('co11','Harbourfront Ship Brokers Pte Ltd','SG',['broker'],{rating:4.7,respMins:35});
+addCo('co12','Labuan Marine Brokers Sdn Bhd','MY',['broker'],{city:'Labuan'});
+addCo('co13','Pasir Panjang Shipbroking Pte Ltd','SG',['broker']);
+addCo('co14','Batu Marine Services Sdn Bhd','MY',['seller'],{city:'Pasir Gudang'});
+addCo('co15','Pulau Offshore Pte Ltd','SG',['seller']);
+addCo('co16','Kemaman Tug & Barge Sdn Bhd','MY',['seller'],{city:'Kemaman'});
+addCo('co17','Jurong Workboats Pte Ltd','SG',['seller']);
+addCo('co18','Borneo Coastal Shipping Sdn Bhd','MY',['seller'],{city:'Miri'});
+addCo('co19','Sarawak Aggregates Sdn Bhd','MY',['charterer','shipper'],{city:'Kuching'});
+addCo('co20','Tuas Reclamation Contractors Pte Ltd','SG',['charterer']);
+addCo('co21','Seletar Electronics Pte Ltd','SG',['shipper']);
+addCo('co22','Klang Valley Furniture Sdn Bhd','MY',['shipper'],{city:'Kuala Lumpur'});
+addCo('co23','Durian Fresh Exports Sdn Bhd','MY',['shipper'],{city:'Johor Bahru'});
+addCo('co24','Nusantara Freight Sdn Bhd','MY',['forwarder'],{status:'pending', city:'Johor Bahru', rating:0, ratingCount:0, deals:0});
+addCo('co25','Blue Anchor Trading Pte Ltd','SG',['seller'],{status:'pending', rating:0, ratingCount:0, deals:0});
+addCo('co26','Gemilang Offshore Sdn Bhd','MY',['seller','charterer'],{status:'pending', city:'Labuan', rating:0, ratingCount:0, deals:0});
+const co = id => C.find(c => c.id === id);
+const initials = n => n.replace(/(Pte|Ltd|Sdn|Bhd|&)/g,'').trim().split(/\s+/).slice(0,2).map(w => w[0]).join('').toUpperCase();
+const avatar = c => `<span class="avatar" style="background:${c.color}">${esc(initials(c.name))}</span>`;
+const vbadge = c => c.status === 'verified' ? `<span class="verified" title="${c.regType} ${esc(c.regNo)} checked"><svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0l2 1.6 2.5-.2.8 2.4 2.1 1.4-.8 2.4.8 2.4-2.1 1.4-.8 2.4-2.5-.2L8 16l-2-1.6-2.5.2-.8-2.4L.6 10.8l.8-2.4L.6 6l2.1-1.4.8-2.4 2.5.2z"/><path d="M4.8 8.2l2.1 2.1 4.3-4.4" stroke="#fff" stroke-width="1.6" fill="none"/></svg>Verified</span>` : `<span class="pill warn">Pending check</span>`;
+
+/* ---------- personas ---------- */
+const ROLES = [
+  {k:'shipper', label:'Shipper', user:'Aisha Rahman', co:'co21'},
+  {k:'forwarder', label:'Freight forwarder', user:'Daniel Tan', co:'co1'},
+  {k:'nvocc', label:'NVOCC', user:'Melissa Goh', co:'co8'},
+  {k:'broker', label:'Ship broker', user:'Farid Ismail', co:'co11'},
+  {k:'seller', label:'Vessel seller', user:'Lim Wei Jie', co:'co14'},
+  {k:'charterer', label:'Charterer', user:'Kumar Pillai', co:'co20'},
+  {k:'admin', label:'Admin', user:'SeaHub Ops', co:null}
+];
+
+/* ---------- listings ---------- */
+const listings = [];   // parent table
+const D = {freight:[], charges:[], sale:[], charter:[], reqs:[], space:[], sailings:[], vessels:[]};
+const LIFE = {freight:14, sale:60, charter:30, req:30, space:21};
+const addListing = (section, companyId, title, extra={}) => {
+  const life = LIFE[section];
+  const verifiedAgo = ri(0, Math.floor(life * 0.9));
+  const l = Object.assign({id: nid('L'), section, companyId, title, publishedAt: NOW - (verifiedAgo + ri(0, 40)) * DAY, lastVerified: NOW - verifiedAgo * DAY - ri(1,10) * 36e5,
+    expiresAt: NOW + (life - verifiedAgo) * DAY, featured: false, views: ri(20, 900), status: 'live'}, extra);
+  listings.push(l); return l;
+};
+const forwarders = C.filter(c => c.roles.includes('forwarder') && c.status === 'verified');
+const oceanFwd = forwarders.filter(c => c.id !== 'co6' && c.id !== 'co7');
+const airFwd = forwarders.filter(c => ['co7','co1','co3','co4'].includes(c.id));
+const truckFwd = forwarders.filter(c => ['co6','co4','co1','co2'].includes(c.id));
+const CHG = {BAS:'Base freight', THO:'Terminal handling, origin', THD:'Terminal handling, destination', DOC:'Documentation / B/L', BAF:'Bunker adjustment', LSS:'Low sulphur surcharge', PSS:'Peak season surcharge', SEC:'Security / ISPS', FSC:'Fuel surcharge (air)', SSC:'Security screening (air)', AWB:'Air waybill', CUS:'Customs clearance', TOL:'Tolls and checkpoint', WAIT:'Waiting time (first 2 h free)'};
+LANES.forEach(lane => {
+  const [mode, o, d, base, cur, td] = lane;
+  const pool = mode === 'AIR' ? airFwd : mode === 'TRUCK' ? truckFwd : oceanFwd;
+  shuffle(pool).slice(0, ri(3, Math.min(5, pool.length))).forEach((f, i) => {
+    const l = addListing('freight', f.id, `${MODES[mode]} ${locName(o)} to ${locName(d)}`, {featured: i === 0 && rnd() < .3});
+    const k = 0.88 + rnd() * 0.26;
+    const fr = {listingId:l.id, mode, o, d, cur, transit: td + ri(0, mode==='FCL'?4:1), validTo: NOW + ri(5, 30) * DAY, lane: laneKey(lane)};
+    D.freight.push(fr);
+    const ch = [];
+    const c = (code, amt, basis) => ch.push({rateId:l.id, code, amount: amt, basis});
+    if (mode === 'FCL') { c('BAS', Math.round(base*k), 'per container'); c('THO', ri(150,175), 'per container'); c('THD', ri(120, 290), 'per container'); c('DOC', ri(45,70), 'per B/L'); c('BAF', Math.round(base*k*(0.08+rnd()*0.07)), 'per container'); c('LSS', ri(25,45), 'per container'); c('SEC', ri(10,18), 'per container'); if (rnd() < .4) c('PSS', ri(50,150), 'per container'); }
+    if (mode === 'LCL') { c('BAS', +(base*k).toFixed(2), 'per cbm'); c('THO', ri(9,14), 'per cbm'); c('THD', ri(10,18), 'per cbm'); c('DOC', ri(40,60), 'per B/L'); c('CUS', ri(35,60), 'per shipment'); }
+    if (mode === 'AIR') { c('BAS', +(base*k).toFixed(2), 'per kg'); c('FSC', +(0.6 + rnd()*.4).toFixed(2), 'per kg'); c('SSC', +(0.12 + rnd()*.08).toFixed(2), 'per kg'); c('AWB', ri(25,45), 'per AWB'); c('THO', +(0.1+rnd()*.1).toFixed(2), 'per kg'); }
+    if (mode === 'TRUCK') { c('BAS', Math.round(base*k), 'per trip'); c('CUS', cur==='SGD' ? ri(80,140) : ri(150,260), 'per trip'); c('TOL', cur==='SGD' ? ri(30,90) : ri(40,120), 'per trip'); c('WAIT', 0, 'first 2 h free'); }
+    D.charges.push(...ch);
+  });
+});
+/* qty used to build all-in figures */
+const QTY = {FCL:1, LCL:5, AIR:500, TRUCK:1};
+const allIn = (rateId, qty) => D.charges.filter(x => x.rateId === rateId).reduce((s, x) => s + (/per (container|cbm|kg|trip)/.test(x.basis) ? x.amount * qty : x.amount), 0);
+
+/* vessels */
+const NAMES = ['Batu Perkasa','Strait Hawk','Lautan Mas','Merbok','Pulau Jaya','Ocean Kestrel','Sri Kemaman','Tanjung Bintang','Helang Laut','Kenyalang','Selat Mutiara','Duyung','Sentosa Pride','Harimau Laut','Teluk Indah','Bintang Timur','Camar','Pelangi','Kijang Mas','Seri Pantai','Rajawali','Orchid Star','Bayu Utara','Jade Tern','Mawar Laut','Kinabalu Spirit','Labuan Express','Gemilang','Cahaya Samudera','Ikan Pari','Sinar Bahtera','Puteri Selat','Tiram','Lumba Lumba','Kapas'];
+const owners = ['co14','co15','co16','co17','co18'];
+const brokers = ['co11','co12','co13'];
+const peninsula = ['SGSIN','MYPGU','MYTPP','MYPKG','MYKEM','MYKUA','IDBTH','MYPEN'];
+const borneo = ['MYLBU','MYMIR','MYBTU','MYKCH','MYBKI'];
+const FLAGS = ['Singapore','Malaysia','Malaysia','Singapore','Panama','Indonesia','Marshall Is.'];
+const BUILDERS = {SG:['Jurong Shipyard','Pacific Marine & Ind.','Singapore Slipway'], MY:['Sibu shipyard','Miri yard','Labuan yard'], CN:['Guangzhou yard','Zhejiang yard'], JP:['Japan yard']};
+const mkVessel = (type) => {
+  const t = VTYPES[type]; const size = Math.round((t.sz[0] + rnd() * (t.sz[1] - t.sz[0])) / (t.sizeU === 'DWT' ? 100 : t.sizeU === 'BHP' ? 50 : 1)) * (t.sizeU === 'DWT' ? 100 : t.sizeU === 'BHP' ? 50 : 1);
+  const year = ri(type === 'bulk' ? 2006 : 2004, 2021);
+  const port = rnd() < .72 ? pick(peninsula) : pick(borneo); const p = LOC[port];
+  const flag = pick(FLAGS);
+  const region = pick(['SG','MY','CN','CN','JP']);
+  const v = {id: nid('V'), name: `${pick(NAMES)} ${ri(1, 28)}`, type, year, size, flag, imo: String(9200000 + ri(10000, 899999)), mmsi: (flag === 'Malaysia' ? '533' : flag === 'Singapore' ? '563' : '35' + ri(1,9)) + String(ri(100000, 999999)),
+    loa: type === 'barge' ? Math.round(size * 0.3048) : type === 'crew' || type === 'lct' ? size : type === 'bulk' ? ri(170, 200) : type === 'tanker' ? ri(85, 125) : type === 'tug' ? ri(24, 38) : ri(55, 80),
+    beam: 0, builder: pick(BUILDERS[region]), cls: pick(['ABS','BV','DNV','NK','LR','RINA']), port,
+    lat: p.lat + (rnd() - .5) * .25, lon: p.lon + (rnd() - .5) * .25, sog: rnd() < .35 ? +(4 + rnd() * 7).toFixed(1) : 0, cog: ri(0, 359), lastAis: NOW - ri(1, 40) * 6e4};
+  v.beam = Math.round(v.loa * (type === 'barge' ? 0.3 : type === 'crew' ? 0.2 : 0.24));
+  v.nav = v.sog > 0 ? 'Under way' : pick(['At anchor','Moored']);
+  D.vessels.push(v); return v;
+};
+const valuation = (v) => {
+  const t = VTYPES[v.type]; const age = 2026 - v.year;
+  const mid = t.p0 * Math.pow(v.size / t.ref, 0.7) * Math.pow(0.935, Math.max(0, age - 5)) * (age < 5 ? 1.15 : 1);
+  return {low: mid * 0.88, mid, high: mid * 1.12};
+};
+const saleTypes = ['tug','tug','tug','barge','barge','barge','ahts','ahts','psv','crew','crew','crew','lct','lct','tanker','tanker','bulk','bulk','tug','barge','ahts','crew','lct','tug','barge','psv','tanker','crew','tug','barge'];
+saleTypes.forEach((type, i) => {
+  const v = mkVessel(type); const val = valuation(v);
+  const asking = Math.round(val.mid * (0.9 + rnd() * 0.25) / 5000) * 5000;
+  const viaBroker = rnd() < .55;
+  const l = addListing('sale', viaBroker ? pick(brokers) : pick(owners), `${v.year} ${VTYPES[type].n} ${nf0.format(v.size)} ${VTYPES[type].sizeU}`, {featured: i % 7 === 0});
+  D.sale.push({listingId: l.id, vesselId: v.id, asking, cur: 'USD', delivery: pick(['As is, where is', 'Delivered Singapore', 'Delivered Batam, charter-free', 'As is, Labuan']), survey: pick(['Special survey due 2027','Fresh drydock Aug 2026','Intermediate survey passed 2025','Class maintained, docking due Q2 2027']), desc: `${v.year}-built ${VTYPES[type].n.toLowerCase()} from ${v.builder}, ${v.cls} class, ${v.flag} flag. Well maintained, crew on board, inspection by appointment at ${locName(v.port)}.`});
+});
+/* price history per type (24 months, median USD) */
+const priceHist = {};
+Object.keys(VTYPES).forEach(k => { const t = VTYPES[k]; let p = t.p0 * 0.78; priceHist[k] = Array.from({length: 24}, (_, i) => { p *= 1 + (rnd() - .38) * .035 + (i > 14 ? .006 : 0); return {m: i, v: Math.round(p / 1000) * 1000, n: ri(3, 14)}; }); });
+
+/* charter tonnage */
+const charterTypes = ['tug','tug','barge','barge','barge','ahts','ahts','psv','crew','crew','lct','lct','tanker','tug','barge','crew','ahts','lct','tug','barge'];
+const DAYRATE = {tug:[2800,5200,'day'], barge:[38000,62000,'month'], ahts:[9000,15500,'day'], psv:[8500,13000,'day'], crew:[2200,3600,'day'], lct:[4200,7800,'day'], tanker:[6500,9800,'day'], bulk:[13000,18000,'day']};
+charterTypes.forEach((type, i) => {
+  const v = mkVessel(type); const dr = DAYRATE[type];
+  const ct = type === 'barge' ? pick(['Time charter','Bareboat']) : type === 'tanker' ? pick(['Time charter','Voyage charter']) : 'Time charter';
+  const l = addListing('charter', rnd() < .4 ? pick(brokers) : pick(owners), `${VTYPES[type].n} ${nf0.format(v.size)} ${VTYPES[type].sizeU}, open ${locName(v.port)}`, {featured: i % 6 === 1});
+  D.charter.push({listingId: l.id, vesselId: v.id, ctype: ct, openPort: v.port, openFrom: NOW + ri(-2, 25) * DAY, minPeriod: pick(['1 month','2 weeks','3 months','1 voyage','6 months']), rate: Math.round((dr[0] + rnd() * (dr[1] - dr[0])) / 100) * 100, rateUnit: dr[2], cur: type === 'barge' && rnd() < .5 ? 'SGD' : 'USD', area: pick(['Singapore and Johor waters','Peninsular Malaysia','East Malaysia (Sarawak, Sabah)','SG, MY and Indonesia','Gulf of Thailand'])});
+});
+/* charter requirements */
+const REQS = [
+  ['co20','Flat top barge','300 ft, with tug 3,200+ BHP','Sand for Tuas reclamation, 8,000 t per trip','IDBTH','SGSIN',6,'3 months, extendable'],
+  ['co19','Landing craft','60 m+ LOA, ramp load 400 t','Aggregates and excavators','MYKCH','MYBTU',10,'2 months'],
+  ['co20','Tug','ASD, 50 t bollard pull','Harbour towing support','SGSIN','SGSIN',3,'6 months'],
+  ['co19','Flat top barge','250 to 300 ft','Granite 7,500 t, 4 trips per month','MYKCH','MYMIR',14,'4 months'],
+  ['co20','Crew boat','35 m+, 60 pax','Crew change, Jurong Island','SGSIN','SGSIN',5,'12 months'],
+  ['co26','AHTS','5,000 BHP+, DP1','Rig move support, offshore Sarawak','MYLBU','MYBTU',18,'45 days'],
+  ['co19','Product tanker','5,000 to 7,000 DWT','Diesel, 2 load ports','MYPGU','MYKCH',8,'1 voyage'],
+  ['co20','Tug and barge set','270 ft barge + 2,400 BHP tug','Precast segments','MYPGU','SGSIN',12,'2 months'],
+  ['co19','Crew boat','40 m, 80 pax','Workforce shuttle, Bintulu','MYBTU','MYBTU',20,'6 months'],
+  ['co20','Landing craft','50 m+, 300 t deck','Plant and machinery to Pulau Tekong','SGSIN','SGSIN',7,'1 month']
+];
+REQS.forEach(r => { const l = addListing('req', r[0], `${r[1]} wanted: ${r[3]}`); D.reqs.push({listingId: l.id, vtype: r[1], size: r[2], cargo: r[3], load: r[4], disch: r[5], laycan: NOW + r[6] * DAY, period: r[7]}); });
+
+/* sailings + container space */
+const SPACE = [['SGSIN','CNSHA',6,'40HC',340],['SGSIN','CNSHA',6,'20GP',210],['SGSIN','NLRTM',27,'40HC',2190],['SGSIN','AEJEA',13,'40HC',760],['SGSIN','AUSYD',12,'40HC',1080],['SGSIN','HKHKG',4,'40HC',265],
+  ['SGSIN','INNSA',10,'20GP',380],['SGSIN','USLAX',19,'40HC',2800],['MYPKG','CNSHA',8,'40HC',385],['MYPKG','AEJEA',12,'40HC',840],['MYPKG','NLRTM',26,'40HC',2150],['MYPKG','VNSGN',4,'20GP',150],
+  ['MYTPP','NLRTM',25,'40HC',2120],['MYPEN','CNYTN',7,'40HC',420],['SGSIN','JPTYO',8,'40RF',1450],['MYPKG','JPTYO',9,'40HC',560],['SGSIN','THLCH',3,'20GP',140],['MYPGU','HKHKG',5,'40HC',300],
+  ['SGSIN','MYKCH',3,'40HC',590],['SGSIN','MYBKI',4,'20GP',420],['MYPKG','INNSA',9,'40HC',610],['SGSIN','CNYTN',5,'40HC',300],['MYPKG','AUSYD',13,'40HC',1120],['SGSIN','AEJEA',13,'20GP',520],['MYPKG','SGSIN',1,'40HC',180]];
+const CARRIERS = ['Carrier A (Asia–Europe loop)','Carrier B (Intra-Asia)','Carrier C (Feeder)','Carrier D (Middle East loop)','Carrier E (Transpacific)'];
+const SHIPNAMES = ['MV Asian Meridian','MV Kota Harmoni','MV Straits Voyager','MV Selat Express','MV Pacific Lantern','MV Orient Crest','MV Jade Harbour','MV Bunga Teratai'];
+SPACE.forEach((s, i) => {
+  const nv = pick(['co8','co9','co10']); const etd = NOW + ri(2, 18) * DAY;
+  const sail = {id: nid('S'), vessel: pick(SHIPNAMES), voyage: `${ri(100, 499)}${pick(['E','W','N','S'])}`, pol: s[0], pod: s[1], etd, eta: etd + s[2] * DAY, service: pick(CARRIERS)};
+  D.sailings.push(sail);
+  const total = pick([10, 20, 25, 40, 50]);
+  const l = addListing('space', nv, `${s[3]} slots ${locName(s[0])} to ${locName(s[1])}`, {featured: i % 8 === 2, expiresAt: etd - 2 * DAY});
+  D.space.push({listingId: l.id, sailingId: sail.id, ctype: s[3], total, left: Math.max(2, Math.round(total * (0.15 + rnd() * .8))), price: Math.round(s[4] * (0.92 + rnd() * .16) / 5) * 5, cur: 'USD', cutoff: etd - 3 * DAY, incl: pick(['Ocean freight + BAF','Ocean freight only, THC extra','All-in port to port']), soc: rnd() < .25});
+});
+/* make some listings nearly expired */
+listings.filter((_, i) => i % 11 === 3).forEach(l => { l.lastVerified = NOW - (LIFE[l.section] - 2) * DAY; l.expiresAt = NOW + 2 * DAY; });
+
+/* rate history per lane: 12 months */
+const rateHist = {};
+LANES.forEach(lane => {
+  const [mode, , , base] = lane; const qty = QTY[mode];
+  const cur = D.freight.filter(f => f.lane === laneKey(lane)); const nowMed = cur.length ? cur.map(f => allIn(f.listingId, qty)).sort((a,b)=>a-b)[Math.floor(cur.length/2)] : base;
+  const arr = []; let v = nowMed * (0.82 + rnd() * .3);
+  for (let i = 0; i < 12; i++) { const season = Math.sin((i + 3) / 12 * Math.PI * 2) * .05; v = i === 11 ? nowMed : v * (1 + (rnd() - .5) * .12 + season * .3); arr.push({m: i, med: v, p25: v * (0.9 - rnd()*.03), p75: v * (1.1 + rnd()*.04), n: ri(6, 40)}); }
+  rateHist[laneKey(lane)] = arr;
+});
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const monthLabel = (back) => { const d = new Date(NOW); d.setDate(1); d.setMonth(d.getMonth() - back); return `${MONTHS[d.getMonth()]} ${String(d.getFullYear()).slice(2)}`; };
+
+/* ---------- threads, deals, reviews ---------- */
+const threads = [], messages = [], deals = [], reviews = [], notifications = [];
+const addThread = (listingId, buyer, seller, msgs) => {
+  const t = {id: nid('T'), listingId, buyer, seller, unreadFor: null};
+  threads.push(t);
+  msgs.forEach(([from, body, hAgo, ch]) => messages.push({threadId: t.id, from, body, at: NOW - hAgo * 36e5, channel: ch || 'web'}));
+  return t;
+};
+const sl = s => listings.find(l => l.section === s && (s !== 'sale' || true));
+const firstSale = D.sale[0], tugSale = D.sale.find(s => D.vessels.find(v => v.id === s.vesselId).type === 'tug');
+const tugL = listings.find(l => l.id === tugSale.listingId);
+let t1 = addThread(tugL.id, 'co19', tugL.companyId, [['co19','Hi, is the tug still available? Can we inspect next week in Pasir Gudang?',30,'whatsapp'],[tugL.companyId,'Yes, still available. Inspection possible Tue to Thu. Class records attached on request.',29],['co19','Please send the last drydock report and engine running hours.',6,'whatsapp']]);
+t1.unreadFor = tugL.companyId;
+const fwdRate = D.freight.find(f => f.lane === 'FCL:SGSIN-NLRTM' && listings.find(l => l.id === f.listingId).companyId === 'co1') || D.freight.find(f => listings.find(l => l.id === f.listingId).companyId === 'co1');
+let t2 = addThread(fwdRate.listingId, 'co21', 'co1', [['co21','Can you hold this rate for 2 x 40HC, cargo ready 5 Dec?',20],['co1','Yes, held until 3 Dec. Need commercial invoice and packing list 48 h before cut-off.',19,'whatsapp'],['co21','Great, booking now.',18]]);
+const spaceFirst = D.space[0]; const spaceL = listings.find(l => l.id === spaceFirst.listingId);
+let t3 = addThread(spaceL.id, 'co22', spaceL.companyId, [['co22','Do you allow 4 boxes with different shippers on one booking?',50],[spaceL.companyId,'Yes, separate B/Ls at USD 45 each.',48]]);
+const chL = listings.find(l => l.section === 'charter' && ['co14','co16'].includes(l.companyId)) || listings.find(l => l.section === 'charter');
+let t4 = addThread(chL.id, 'co20', chL.companyId, [['co20','Interested for a 3-month period from mid-Dec. Best rate?',8,'whatsapp'],[chL.companyId,'For 3 months we can do 7% below listed rate.',7]]);
+t4.unreadFor = 'co20';
+const reqL = listings.find(l => l.section === 'req' && l.companyId === 'co20');
+let t5 = addThread(reqL.id, 'co11', 'co20', [['co11','We have a 300 ft barge with 3,200 BHP tug open Batam from 10 Dec. Interested?',3,'whatsapp']]);
+t5.unreadFor = 'co20';
+
+const STAGES = {
+  freight:['Booked','Deposit in escrow','Cargo loaded','Delivered','Funds released','Completed'],
+  sale:['Offer accepted','Deposit in escrow','Inspection and docs','Vessel delivered','Funds released','Completed'],
+  charter:['Fixture agreed','Hire in escrow','On hire','Off hire','Funds released','Completed'],
+  space:['Booked','Payment in escrow','B/L issued','Arrived','Funds released','Completed']
+};
+const addDeal = (section, listingId, buyer, seller, amount, cur, stage, extra={}) => {
+  const d = Object.assign({id: nid('D'), section, listingId, buyer, seller, amount, cur, stage, escrow: stage >= 1, escrowPct: section === 'sale' ? 10 : section === 'freight' ? 30 : 100, createdAt: NOW - ri(3, 40) * DAY, events: []}, extra);
+  for (let i = 0; i <= stage; i++) d.events.push({stage: i, at: d.createdAt + i * ri(1, 4) * DAY});
+  deals.push(d); return d;
+};
+const fwdL = listings.find(l => l.id === fwdRate.listingId);
+addDeal('freight', fwdL.id, 'co21', 'co1', allIn(fwdRate.listingId, 2) , fwdRate.cur, 2, {qty: 2});
+addDeal('sale', tugL.id, 'co19', tugL.companyId, tugSale.asking * 0.96, 'USD', 1);
+addDeal('charter', chL.id, 'co20', chL.companyId, D.charter.find(c => c.listingId === chL.id).rate * (D.charter.find(c => c.listingId === chL.id).rateUnit === 'day' ? 30 : 1), D.charter.find(c => c.listingId === chL.id).cur, 4);
+addDeal('space', spaceL.id, 'co22', spaceL.companyId, spaceFirst.price * 4, 'USD', 5, {qty: 4, reviewed: true});
+const fwdL2 = listings.find(l => l.section === 'freight' && l.companyId === 'co1' && l.id !== fwdL.id);
+addDeal('freight', fwdL2.id, 'co23', 'co1', allIn(fwdL2.id, 1), D.freight.find(f => f.listingId === fwdL2.id).cur, 5, {qty: 1, reviewed: true});
+
+const RV = [
+  ['Booking confirmed within an hour, all charges matched the quote. No surprises at destination.',5],['Good rate, but B/L draft came late. Sorted out before ETD.',4],
+  ['Very responsive on WhatsApp, handled customs at Johor checkpoint smoothly.',5],['Vessel was exactly as described. Broker arranged inspection the same week.',5],
+  ['Slots were confirmed and container released on time.',5],['Some delay with VGM paperwork, otherwise fine.',4],['Charter went smoothly, crew professional and on time.',5],
+  ['Rate was competitive. Communication could be faster.',4],['Second time using them, consistent service.',5],['Escrow made the deposit simple. Recommended.',5]
+];
+C.filter(c => c.status === 'verified' && c.roles.some(r => ['forwarder','nvocc','broker','seller'].includes(r))).forEach(c => {
+  for (let i = 0; i < 3; i++) { const r = pick(RV); reviews.push({reviewee: c.id, reviewer: pick(['co19','co20','co21','co22','co23']), rating: r[1], text: r[0], at: NOW - ri(4, 200) * DAY}); }
+});
+notifications.push(
+  {to:'co21', at: NOW - 2*36e5, title:'Price drop on your saved route', body:'Singapore to Rotterdam, 40HC: 2 new quotes below USD 3,100 all-in.'},
+  {to:'co21', at: NOW - 20*36e5, title:'Booking held', body:'Straits Cargo Logistics replied: rate held until 3 Dec.'},
+  {to:'co20', at: NOW - 3*36e5, title:'New offer on your requirement', body:'Harbourfront Ship Brokers offered a 300 ft barge + tug, open Batam 10 Dec.'},
+  {to:'co14', at: NOW - 6*36e5, title:'Enquiry on your tug', body:'Sarawak Aggregates asked for the drydock report. Tap to reply.'},
+  {to:'co14', at: NOW - 26*36e5, title:'Listing expires in 2 days', body:'Refresh to keep it live and update the last-verified date.'}
+);
+
+/* ---------- state ---------- */
+const S = {role: 'shipper', fq: {mode:'FCL', o:'SGSIN', d:'NLRTM', qty:2, sort:'price'}, vf: {type:'all', max:'', sort:'new', region:'all'}, cf: {tab:'tonnage', type:'all', region:'all'}, sf: {pol:'all', ctype:'all'}, mk: {lane:'FCL:SGSIN-NLRTM', vtype:'tug'}, homeTab:'freight', postType:null, adminTab:'verify'};
+try { const r = localStorage.getItem('seahub-role'); if (r && ROLES.some(x => x.k === r)) S.role = r; } catch (e) {}
+const me = () => ROLES.find(r => r.k === S.role);
+const myCo = () => me().co;
+
+/* ---------- art ---------- */
+const vesselArt = (kind, hue) => {
+  const sky = 'var(--sea-soft)'; const sea = 'var(--sea)';
+  const hull = '#1f2d3a', house = '#f3f5f6', red = hue || '#c2410c';
+  const shapes = {
+    tug: `<path d="M70 104 L94 82 H232 L250 96 L246 104 Z" fill="${hull}"/><path d="M94 104 H246 L240 112 H104Z" fill="${red}"/><rect x="120" y="58" width="64" height="26" rx="3" fill="${house}"/><rect x="132" y="40" width="40" height="20" rx="3" fill="${house}"/><rect x="136" y="45" width="32" height="7" fill="#7aa7bc"/><rect x="186" y="62" width="8" height="22" fill="${red}"/><line x1="152" y1="40" x2="152" y2="20" stroke="${house}" stroke-width="3"/><rect x="60" y="92" width="16" height="8" rx="4" fill="#111"/>`,
+    barge: `<path d="M30 100 L42 86 H280 L292 100 Z" fill="${hull}"/><path d="M42 100 H280 L276 108 H46Z" fill="${red}"/><rect x="60" y="78" width="70" height="8" fill="#8a7a5c"/><rect x="140" y="74" width="60" height="12" fill="#a08f6a"/><rect x="210" y="80" width="56" height="6" fill="#8a7a5c"/>`,
+    osv: `<path d="M40 104 L58 78 H250 L276 92 L272 104 Z" fill="${hull}"/><path d="M58 104 H272 L266 112 H66Z" fill="${red}"/><rect x="200" y="46" width="56" height="34" rx="3" fill="${house}"/><rect x="210" y="28" width="38" height="20" rx="3" fill="${house}"/><rect x="214" y="33" width="30" height="7" fill="#7aa7bc"/><rect x="60" y="70" width="130" height="8" fill="#5b6b7a"/><line x1="236" y1="28" x2="236" y2="10" stroke="${house}" stroke-width="3"/>`,
+    crew: `<path d="M40 100 L60 84 H246 L282 92 L270 100 Z" fill="${house}"/><path d="M60 100 H270 L262 106 H70Z" fill="${red}"/><path d="M110 84 L128 64 H222 L236 84Z" fill="${house}" stroke="#b9c6cf"/><rect x="134" y="68" width="84" height="8" fill="#4d7d94"/>`,
+    lct: `<path d="M34 102 L36 84 H260 L276 96 L270 102 Z" fill="${hull}"/><path d="M36 102 H270 L264 110 H40Z" fill="${red}"/><path d="M36 84 L22 56 L30 54 L46 84Z" fill="#5b6b7a"/><rect x="214" y="52" width="46" height="34" rx="3" fill="${house}"/><rect x="220" y="58" width="34" height="7" fill="#7aa7bc"/><rect x="70" y="72" width="40" height="12" fill="#e0a84a"/><rect x="120" y="74" width="30" height="10" fill="#6b7f5a"/>`,
+    tanker: `<path d="M24 104 L40 80 H272 L294 92 L290 104 Z" fill="${hull}"/><path d="M40 104 H290 L284 112 H48Z" fill="${red}"/><rect x="238" y="44" width="40" height="38" rx="2" fill="${house}"/><rect x="242" y="50" width="32" height="6" fill="#7aa7bc"/><line x1="60" y1="76" x2="230" y2="76" stroke="#d1d9de" stroke-width="3"/><rect x="100" y="66" width="6" height="10" fill="#d1d9de"/><rect x="160" y="66" width="6" height="10" fill="#d1d9de"/>`,
+    bulk: `<path d="M20 104 L34 78 H274 L296 90 L292 104 Z" fill="${hull}"/><path d="M34 104 H292 L286 112 H42Z" fill="${red}"/><rect x="244" y="40" width="36" height="40" rx="2" fill="${house}"/><rect x="248" y="46" width="28" height="6" fill="#7aa7bc"/><rect x="60" y="70" width="36" height="8" fill="#5b6b7a"/><rect x="110" y="70" width="36" height="8" fill="#5b6b7a"/><rect x="160" y="70" width="36" height="8" fill="#5b6b7a"/><line x1="104" y1="78" x2="114" y2="44" stroke="#e0a84a" stroke-width="3"/><line x1="154" y1="78" x2="164" y2="44" stroke="#e0a84a" stroke-width="3"/><line x1="204" y1="78" x2="214" y2="44" stroke="#e0a84a" stroke-width="3"/>`,
+    box: `<path d="M24 104 L40 80 H272 L294 92 L290 104 Z" fill="${hull}"/><path d="M40 104 H290 L284 112 H48Z" fill="${red}"/><rect x="236" y="34" width="34" height="46" rx="2" fill="${house}"/>${[0,1,2,3,4,5].map(i => `<rect x="${52+i*30}" y="58" width="26" height="22" fill="${['#c2410c','#0b4f6c','#1d7f47','#b45309','#475569','#9f1239'][i]}"/><rect x="${52+i*30}" y="40" width="26" height="16" fill="${['#0b4f6c','#b45309','#9f1239','#1d7f47','#c2410c','#475569'][i]}"/>`).join('')}`
+  };
+  return `<svg viewBox="0 0 320 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="320" height="160" fill="${sky}"/><circle cx="276" cy="30" r="14" fill="var(--surface)" opacity=".7"/><rect y="106" width="320" height="54" fill="${sea}" opacity=".85"/><path d="M0 118 Q20 114 40 118 T80 118 T120 118 T160 118 T200 118 T240 118 T280 118 T320 118" stroke="var(--surface)" stroke-opacity=".35" fill="none"/><path d="M0 134 Q20 130 40 134 T80 134 T120 134 T160 134 T200 134 T240 134 T280 134 T320 134" stroke="var(--surface)" stroke-opacity=".2" fill="none"/>${shapes[kind] || shapes.osv}</svg>`;
+};
+
+/* ---------- icons ---------- */
+const IC = {
+  home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>',
+  search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',
+  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>',
+  inbox:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v11H9l-5 4z"/></svg>',
+  deal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>',
+  user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg>',
+  box:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg>',
+  ship:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 15l2 5h14l2-5z"/><path d="M6 15V9h12v6M10 9V5h4v4"/></svg>',
+  anchor:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="5" r="2"/><path d="M12 7v14M5 13a7 7 0 0 0 14 0M8 10h8"/></svg>',
+  grid:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="8" height="6"/><rect x="13" y="6" width="8" height="6"/><rect x="3" y="14" width="8" height="6"/><rect x="13" y="14" width="8" height="6"/></svg>',
+  chart:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V4M4 20h16"/><path d="M7 15l4-4 3 3 5-6"/></svg>',
+  shield:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>',
+  wa:'<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.6-.1l2 1c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg>',
+  clock:'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  pin:'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>',
+  back:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg>',
+  spark:'<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.3L20 10l-5.8 1.7L12 18l-2.2-6.3L4 10l5.8-1.7z"/></svg>'
+};
+const freshTag = l => { const left = Math.ceil((l.expiresAt - NOW) / DAY); const old = left <= 3; return `<span class="fresh ${old ? 'old' : ''}">${IC.clock} Verified ${ago(l.lastVerified)}${old ? ` · expires in ${left} d` : ''}</span>`; };
+const coLine = c => `<a href="#company-${c.id}" class="small" style="text-decoration:none;color:var(--ink);font-weight:600">${esc(c.name)}</a> ${vbadge(c)}`;
+const ratingLine = c => c.ratingCount ? `<span class="small"><span class="stars">★</span> ${companyRating(c).toFixed(1)} <span class="muted">(${companyRatingCount(c)})</span> · <span class="muted">replies in ~${mins(c.respMins)}</span></span>` : '<span class="small muted">No reviews yet</span>';
+const companyRating = c => { const rs = reviews.filter(r => r.reviewee === c.id); return rs.length ? (c.rating * c.ratingCount + rs.reduce((s, r) => s + r.rating, 0)) / (c.ratingCount + rs.length) : c.rating; };
+const companyRatingCount = c => c.ratingCount + reviews.filter(r => r.reviewee === c.id).length;
+
+/* ---------- charts ---------- */
+const lineChart = (pts, {band, fmt = v => nf0.format(v), labels, accentLast = true, h = 220} = {}) => {
+  const W = 640, H = h, L = 58, R = 16, T = 16, B = 30;
+  const vals = pts.flatMap(p => band ? [p.lo, p.hi, p.v] : [p.v]);
+  let lo = Math.min(...vals), hi = Math.max(...vals); const pad = (hi - lo) * 0.12 || hi * .1; lo -= pad; hi += pad;
+  const X = i => L + i * (W - L - R) / (pts.length - 1), Y = v => T + (hi - v) / (hi - lo) * (H - T - B);
+  const ticks = Array.from({length: 4}, (_, i) => lo + (hi - lo) * (i + .5) / 4);
+  const path = pts.map((p, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(p.v).toFixed(1)}`).join('');
+  const bandPath = band ? pts.map((p, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(p.hi).toFixed(1)}`).join('') + pts.slice().reverse().map((p, j) => `L${X(pts.length - 1 - j).toFixed(1)} ${Y(p.lo).toFixed(1)}`).join('') + 'Z' : '';
+  const last = pts[pts.length - 1];
+  const step = Math.ceil(pts.length / 6);
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Trend chart">
+    ${ticks.map(t => `<line x1="${L}" x2="${W - R}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--line)"/><text x="${L - 8}" y="${Y(t) + 4}" text-anchor="end" font-size="11" fill="var(--muted)" font-family="IBM Plex Mono, monospace">${fmt(t)}</text>`).join('')}
+    ${band ? `<path d="${bandPath}" fill="var(--sea)" fill-opacity=".14"/>` : `<path d="${path}L${X(pts.length-1)} ${H - B}L${L} ${H - B}Z" fill="var(--sea)" fill-opacity=".08"/>`}
+    <path d="${path}" fill="none" stroke="var(--sea)" stroke-width="2.2" stroke-linejoin="round"/>
+    ${pts.map((p, i) => i % step === (pts.length - 1) % step ? `<text x="${X(i)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="var(--muted)">${labels[i]}</text>` : '').join('')}
+    ${accentLast ? `<circle cx="${X(pts.length - 1)}" cy="${Y(last.v)}" r="5" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"/>` : ''}
+  </svg>`;
+};
+const sparkline = (vals, w = 90, h = 28) => { const lo = Math.min(...vals), hi = Math.max(...vals); const X = i => i * w / (vals.length - 1), Y = v => h - 3 - (v - lo) / ((hi - lo) || 1) * (h - 6); return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><path d="${vals.map((v, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join('')}" fill="none" stroke="var(--sea)" stroke-width="1.6"/><circle cx="${w}" cy="${Y(vals[vals.length-1])}" r="2.5" fill="var(--accent)"/></svg>`; };
+
+/* ---------- map (schematic SG/MY) ---------- */
+const MAP = {lon0: 98.5, lon1: 119.5, lat0: -0.8, lat1: 8.2, W: 640, H: 280};
+const mx = lon => (lon - MAP.lon0) / (MAP.lon1 - MAP.lon0) * MAP.W, my = lat => (MAP.lat1 - lat) / (MAP.lat1 - MAP.lat0) * MAP.H;
+const poly = pts => pts.map((p, i) => `${i ? 'L' : 'M'}${mx(p[0]).toFixed(1)} ${my(p[1]).toFixed(1)}`).join('') + 'Z';
+const LAND = [
+  [[100.1,8.2],[100.25,6.9],[100.35,6.0],[100.35,5.4],[100.6,4.6],[100.8,3.9],[101.3,3.0],[101.8,2.5],[102.6,1.95],[103.4,1.4],[103.95,1.38],[104.28,1.55],[103.8,2.6],[103.45,3.9],[103.4,4.8],[102.9,5.6],[102.3,6.1],[101.8,6.5],[101.2,6.9],[100.9,7.6],[100.6,8.2]],
+  [[98.5,3.95],[99.6,3.1],[100.4,2.2],[101.4,1.75],[102.4,1.05],[103.4,0.55],[103.8,0.0],[104.4,-0.8],[98.5,-0.8]],
+  [[108.9,1.7],[109.7,2.05],[111.2,2.55],[112.9,3.15],[114.0,4.55],[115.3,5.05],[116.1,6.05],[116.8,7.0],[117.7,6.45],[118.3,5.85],[119.3,5.25],[118.4,4.4],[117.8,3.6],[117.6,1.0],[119.5,0.6],[119.5,-0.8],[109.8,-0.8],[109.0,0.2]],
+  [[103.92,1.2],[104.15,1.15],[104.15,0.95],[103.92,0.98]]
+];
+const mapSvg = (v) => {
+  const ports = ['SGSIN','MYPKG','MYPEN','MYKUA','MYKCH','MYBTU','MYLBU','MYBKI','MYPGU'];
+  const vw = 360, vh = 158; const cx = Math.max(vw / 2, Math.min(MAP.W - vw / 2, mx(v.lon))), cy = Math.max(vh / 2, Math.min(MAP.H - vh / 2, my(v.lat)));
+  return `<svg viewBox="${(cx - vw / 2).toFixed(0)} ${(cy - vh / 2).toFixed(0)} ${vw} ${vh}" role="img" aria-label="Vessel position map">
+    <rect width="${MAP.W}" height="${MAP.H}" fill="var(--water)"/>
+    ${[100,104,108,112,116].map(l => `<line x1="${mx(l)}" x2="${mx(l)}" y1="0" y2="${MAP.H}" stroke="var(--sea)" stroke-opacity=".12"/><text x="${mx(l) + 3}" y="${MAP.H - 6}" font-size="10" fill="var(--muted)" font-family="IBM Plex Mono, monospace">${l}°E</text>`).join('')}
+    ${[0,2,4,6,8].map(l => `<line y1="${my(l)}" y2="${my(l)}" x1="0" x2="${MAP.W}" stroke="var(--sea)" stroke-opacity=".12"/><text x="4" y="${my(l) - 3}" font-size="10" fill="var(--muted)" font-family="IBM Plex Mono, monospace">${l}°N</text>`).join('')}
+    ${LAND.map(p => `<path d="${poly(p)}" fill="var(--land)" stroke="var(--muted)" stroke-opacity=".35"/>`).join('')}
+    ${ports.map(p => `<circle cx="${mx(LOC[p].lon)}" cy="${my(LOC[p].lat)}" r="2.5" fill="var(--muted)"/><text x="${mx(LOC[p].lon) + 5}" y="${my(LOC[p].lat) + (p === 'MYPGU' ? -4 : 4)}" font-size="12" fill="var(--ink)">${p === 'MYPGU' ? '' : esc(LOC[p].n)}</text>`).join('')}
+    <g id="ais-mark" transform="translate(${mx(v.lon).toFixed(1)} ${my(v.lat).toFixed(1)})">
+      <circle r="14" fill="var(--accent)" fill-opacity=".18"/>
+      <path d="M0 -9 L5 6 L0 3 L-5 6 Z" fill="var(--accent)" stroke="var(--surface)" stroke-width="1.2" transform="rotate(${v.cog})"/>
+    </g>
+  </svg>`;
+};
+let aisTimer = null;
+const startAis = v => {
+  clearInterval(aisTimer);
+  aisTimer = setInterval(() => {
+    if (!document.getElementById('ais-mark')) { clearInterval(aisTimer); return; }
+    if (v.sog > 0) { const dt = 3 / 3600 * 60; const rad = v.cog * Math.PI / 180; v.lat += Math.cos(rad) * v.sog * dt / 60; v.lon += Math.sin(rad) * v.sog * dt / 60; v.cog = (v.cog + (rnd() - .5) * 4 + 360) % 360; v.sog = +(Math.max(2, v.sog + (rnd() - .5) * .4)).toFixed(1); }
+    v.lastAis = Date.now();
+    const m = document.getElementById('ais-mark'); m.setAttribute('transform', `translate(${mx(v.lon).toFixed(1)} ${my(v.lat).toFixed(1)})`); m.querySelector('path').setAttribute('transform', `rotate(${v.cog.toFixed(0)})`);
+    const info = document.getElementById('ais-info'); if (info) info.innerHTML = aisInfo(v);
+  }, 3000);
+};
+const aisInfo = v => `<span class="mono">${v.lat.toFixed(4)}°N ${v.lon.toFixed(4)}°E</span> · ${v.nav} · SOG ${v.sog.toFixed(1)} kn · COG ${Math.round(v.cog)}° · <span class="muted">updated ${Math.max(0, Math.round((Date.now() - v.lastAis) / 6e4))} min ago</span>`;
+
+/* ---------- shell ---------- */
+const unreadCount = () => threads.filter(t => t.unreadFor && t.unreadFor === myCo()).length;
+const TITLES = {freight:'Freight quotes', vessels:'Vessels for sale', vessel:'Vessel for sale', charter:'Chartering', ch:'Charter vessel', space:'Container space', slot:'Sailing', market:'Market data', inbox:'Messages', thread:'Chat', account:'Profile', deals:'Deals', deal:'Deal', company:'Company', post:'Post a listing', pricing:'Plans and pricing', search:'Search', admin:'Admin'};
+const TABROOTS = ['home','deals','inbox','account'];
+const renderShell = (route) => {
+  const base = route.split('-')[0];
+  const ab = $('#appbar');
+  if (base === 'home') { ab.className = 'appbar home'; ab.innerHTML = ''; }
+  else { ab.className = 'appbar'; ab.innerHTML = `${TABROOTS.includes(base) ? '' : `<button class="bk" data-act="goBack" aria-label="Back">${IC.back}</button>`}<div class="ttl">${TITLES[base] || 'SeaHub'}</div>${base === 'account' ? '' : `<button class="btn sm" data-act="roleSheet">${esc(me().label)}</button>`}`; }
+  const map = {search:'home', freight:'home', vessels:'home', vessel:'home', charter:'home', ch:'home', space:'home', slot:'home', market:'home', pricing:'account', post:'account', company:'home', thread:'inbox', deal:'deals', admin:'account'};
+  const active = map[base] || base;
+  const tabs = [['home','Home',IC.home],['deals','Deals',IC.deal],['inbox','Messages',IC.inbox],['account','Profile',IC.user]];
+  $('#tabbar').innerHTML = tabs.map(([k, n, ic]) => `<a href="#${k}" class="${active === k ? 'on' : ''}">${ic}<span>${n}</span>${k === 'inbox' && unreadCount() ? `<span class="badge-dot">${unreadCount()}</span>` : ''}</a>`).join('');
+};
+const toast = (msg) => { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, 2600); };
+const openSheet = html => { const s = $('#sheet'); s.innerHTML = `<div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div>${html}</div>`; s.hidden = false; const f = s.querySelector('input,select,button'); f && f.focus({preventScroll:true}); };
+const closeSheet = () => { $('#sheet').hidden = true; $('#sheet').innerHTML = ''; };
+const back = () => '';
+const L = id => listings.find(l => l.id === id);
+const detail = l => l.section === 'freight' ? D.freight.find(x => x.listingId === l.id) : l.section === 'sale' ? D.sale.find(x => x.listingId === l.id) : l.section === 'charter' ? D.charter.find(x => x.listingId === l.id) : l.section === 'req' ? D.reqs.find(x => x.listingId === l.id) : D.space.find(x => x.listingId === l.id);
+const vessel = id => D.vessels.find(v => v.id === id);
+const live = l => l.status === 'live' && l.expiresAt > NOW;
+
+/* ---------- views ---------- */
+const V = {};
+
+const DUO = (fg, bg, path) => `<span class="ico" style="background:${bg};color:${fg}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${path}</svg></span>`;
+const P = {
+  box:'<path d="M3 7.5l9-4.5 9 4.5v9L12 21l-9-4.5z" fill="currentColor" fill-opacity=".14"/><path d="M3 7.5L12 12l9-4.5M12 12v9"/>',
+  ship:'<path d="M3 15h18l-2.5 5h-13z" fill="currentColor" fill-opacity=".14"/><path d="M3 15h18l-2.5 5h-13zM6 15V9h12v6M10 9V5h4v4"/>',
+  anchor:'<circle cx="12" cy="5" r="2"/><path d="M12 7v14M5 13a7 7 0 0 0 14 0M8 10h8"/>',
+  grid:'<rect x="3" y="7" width="8" height="5" rx="1" fill="currentColor" fill-opacity=".14"/><rect x="13" y="7" width="8" height="5" rx="1"/><rect x="3" y="14" width="8" height="5" rx="1"/><rect x="13" y="14" width="8" height="5" rx="1" fill="currentColor" fill-opacity=".14"/>',
+  chart:'<path d="M4 20V4M4 20h16"/><path d="M7 15l4-4 3 3 5-6"/>',
+  spark:'<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="currentColor" fill-opacity=".14"/>',
+  shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" fill="currentColor" fill-opacity=".14"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
+  bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z" fill="currentColor" fill-opacity=".14"/><path d="M10 20a2 2 0 0 0 4 0"/>',
+  badge:'<circle cx="12" cy="10" r="6" fill="currentColor" fill-opacity=".14"/><path d="M9.5 10l2 2 3-3.5M8 15l-1.5 6 5.5-2.5 5.5 2.5L16 15"/>',
+  plus:'<rect x="4" y="4" width="16" height="16" rx="4" fill="currentColor" fill-opacity=".14"/><path d="M12 8v8M8 12h8"/>',
+  pin:'<path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z" fill="currentColor" fill-opacity=".14"/><circle cx="12" cy="9" r="2.5"/>',
+  tag:'<path d="M3 12V4h8l10 10-8 8z" fill="currentColor" fill-opacity=".14"/><circle cx="7.5" cy="8.5" r="1.5"/>'
+};
+V.home = () => {
+  const featured = listings.filter(l => l.featured && live(l)).slice(0, 5);
+  const ticks = ['FCL:SGSIN-CNSHA','FCL:SGSIN-NLRTM','FCL:MYPKG-AEJEA','TRUCK:SGTUA-MYKUL','AIR:SIN-FRA'].map(k => {
+    const h = rateHist[k]; const a = h[10].med, b = h[11].med; const ch = (b - a) / a * 100; const lane = LANES.find(l => laneKey(l) === k);
+    return `<div class="tick" data-act="goMarket" data-lane="${k}"><div class="lane">${locName(lane[1]).replace(' (Tuas)','')} → ${locName(lane[2]).replace(/ \(.*\)/,'')}</div><div class="v num">${money(b, lane[4])}</div><div class="xs ${ch > 0 ? 'up' : 'down'}">${ch > 0 ? '▲' : '▼'} ${Math.abs(ch).toFixed(1)}% this month</div></div>`;
+  }).join('');
+  return `
+  <section class="homehead">
+    <svg class="rings" width="260" height="260" viewBox="0 0 260 260" aria-hidden="true"><circle cx="130" cy="130" r="50" stroke="#C7881E" stroke-width="2" fill="none"/><circle cx="130" cy="130" r="85" stroke="#1E88C7" stroke-width="2" fill="none"/><circle cx="130" cy="130" r="120" stroke="#1E88C7" stroke-width="2" fill="none"/></svg>
+    <div class="row between" style="flex-wrap:nowrap">
+      <span class="wm" aria-label="SeaHub"><span><span class="sea">Sea</span><span class="hub">Hub</span></span><svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><clipPath id="wmc"><circle cx="32" cy="32" r="23"/></clipPath><g clip-path="url(#wmc)" fill="none" stroke="#1E88C7" stroke-width="3.2" stroke-linecap="round"><path d="M-3 35q5-4 10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0"/><path d="M-3 41q5-4 10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0"/><path d="M-3 47q5-4 10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0"/><path d="M-3 53q5-4 10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0"/></g><circle cx="32" cy="32" r="29" fill="none" stroke="#C7881E" stroke-width="4"/></svg></span>
+      <span class="row" style="gap:6px;flex-wrap:nowrap"><button class="hpill" data-act="curSheet">SGD ▾</button><button class="hpill" data-act="roleSheet">${esc(me().label.split(' ')[0])} ▾</button></span>
+    </div>
+    <div class="tagline">Shipping, <span>sorted.</span></div>
+  </section>
+  <button class="searchbar" data-act="goSearch"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Search routes, vessels or ports…</button>
+  <section class="stack">
+    <h2>Marketplace</h2>
+    <div class="mainfeat">
+      <a class="mf" href="#freight">${DUO('#1670A6','#E4F1FA',P.box)}<span><b>Freight quotes</b><small>${D.freight.length} rate cards</small></span></a>
+      <a class="mf" href="#vessels">${DUO('#0E4F7A','#E6EDF3',P.ship)}<span><b>Vessels for sale</b><small>${D.sale.length} listed</small></span></a>
+      <a class="mf" href="#charter">${DUO('#8A5A0F','#FBF0DD',P.anchor)}<span><b>Chartering</b><small>${D.charter.length} open now</small></span></a>
+      <a class="mf" href="#space">${DUO('#6D4BB5','#EEE8FA',P.grid)}<span><b>Container space</b><small>${D.space.length} sailings</small></span></a>
+    </div>
+  </section>
+  <section class="stack">
+    <div class="sect-head"><h2>Tools</h2></div>
+    <div class="icongrid">
+      <a class="ig" href="#market">${DUO('#1670A6','#fff',P.chart)}Market data</a>
+      <button class="ig" data-act="aiSheet">${DUO('#8A5A0F','#fff',P.spark)}AI estimate</button>
+      <a class="ig" href="#post">${DUO('#0E4F7A','#fff',P.plus)}Post listing</a>
+      <a class="ig" href="#deals">${DUO('#16865A','#fff',P.shield)}Escrow deals</a>
+      <button class="ig" data-act="newAlert">${DUO('#6D4BB5','#fff',P.bell)}WhatsApp alerts</button>
+      <a class="ig" href="#charter" data-act="cfReqs">${DUO('#1670A6','#fff',P.pin)}Cargo wanted</a>
+      <a class="ig" href="#company-co1">${DUO('#0E4F7A','#fff',P.badge)}Verified firms</a>
+      <a class="ig" href="#pricing">${DUO('#8A5A0F','#fff',P.tag)}Plans</a>
+    </div>
+  </section>
+  <section class="adslot" id="promo-wrap" aria-label="Advertising">
+    <div class="promo" id="promo">${featured.map(promoCard).join('')}</div>
+    <div class="dots" id="promo-dots">${featured.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>
+  </section>
+`;
+};
+const promoCard = l => {
+  const d = detail(l); const c = co(l.companyId); const nm = esc(c.name.replace(/ (Pte Ltd|Sdn Bhd)$/,''));
+  if (l.section === 'sale') { const v = vessel(d.vesselId); return `<div class="pcard" data-href="#vessel-${l.id}"><span class="who">${nm}</span><span class="tag">Ad · Sample</span><h3>${esc(v.year + ' ' + VTYPES[v.type].n)}, ${esc(locName(v.port))}</h3><div class="bot"><span class="dur">For sale</span><span class="from">asking<b>${short(d.asking)}</b></span></div></div>`; }
+  if (l.section === 'charter') { const v = vessel(d.vesselId); return `<div class="pcard" data-href="#ch-${l.id}"><span class="who">${nm}</span><span class="tag">Ad · Sample</span><h3>${VTYPES[v.type].n} open ${esc(locName(d.openPort))}</h3><div class="bot"><span class="dur">${esc(d.ctype)}</span><span class="from">from<b>${money(d.rate, d.cur)}/${d.rateUnit}</b></span></div></div>`; }
+  if (l.section === 'space') { const s = D.sailings.find(x => x.id === d.sailingId); return `<div class="pcard" data-href="#slot-${l.id}"><span class="who">${nm}</span><span class="tag">Ad · Sample</span><h3>${locName(s.pol)} → ${locName(s.pod)}</h3><div class="bot"><span class="dur">${d.left} ${d.ctype} slots left</span><span class="from">per box<b>${money(d.price)}</b></span></div></div>`; }
+  const q = QTY[d.mode]; return `<div class="pcard" data-act="openLane" data-lane="${d.lane}"><span class="who">${nm}</span><span class="tag">Ad · Sample</span><h3>${locName(d.o)} → ${locName(d.d)}</h3><div class="bot"><span class="dur">${d.transit} days</span><span class="from">all-in<b>${money(allIn(l.id, q) / q, d.cur, d.mode === 'AIR')}</b></span></div></div>`;
+};
+const freightForm = (where) => {
+  const f = S.fq; const lanes = LANES.filter(l => l[0] === f.mode);
+  const origins = [...new Set(lanes.map(l => l[1]))]; const dests = [...new Set(lanes.filter(l => l[1] === f.o).map(l => l[2]))];
+  return `<div class="chips scroll">${Object.entries(MODES).map(([k, n]) => `<button class="chip ${f.mode === k ? 'on' : ''}" data-act="fqMode" data-k="${k}" data-where="${where}">${n}</button>`).join('')}</div>
+  <div class="fgrid">
+    <div class="field"><label for="fq-o">From</label><select id="fq-o" data-ch="fqO">${origins.map(o => `<option value="${o}" ${o === f.o ? 'selected' : ''}>${locName(o)}</option>`).join('')}</select></div>
+    <div class="field"><label for="fq-d">To</label><select id="fq-d" data-ch="fqD">${dests.map(o => `<option value="${o}" ${o === f.d ? 'selected' : ''}>${locName(o)}</option>`).join('')}</select></div>
+    <div class="field"><label for="fq-q">${f.mode === 'FCL' ? 'Containers (40HC)' : f.mode === 'LCL' ? 'Volume (cbm)' : f.mode === 'AIR' ? 'Chargeable weight (kg)' : 'Trucks (40ft)'}</label><input id="fq-q" type="number" min="1" value="${f.qty}" data-ch="fqQ" inputmode="numeric"></div>
+  </div>
+  ${where === 'home' ? `<button class="btn primary block" data-act="goFreight">Compare all-in quotes</button>` : ''}`;
+};
+const fixFq = () => { const f = S.fq; let lanes = LANES.filter(l => l[0] === f.mode); if (!lanes.some(l => l[1] === f.o)) f.o = lanes[0][1]; if (!lanes.some(l => l[1] === f.o && l[2] === f.d)) f.d = lanes.find(l => l[1] === f.o)[2]; };
+
+V.search = () => `
+  <div class="field"><label for="q">Search</label><input id="q" placeholder="Try: tug, Rotterdam, Port Klang" data-ch="qSearch" value="${esc(S.q || '')}"></div>${S.q ? searchResults(S.q) : ''}
+  <div class="tiles">
+    <a class="tile" href="#freight"><span class="ti">${IC.box}</span><b>Freight quotes</b><span>Ocean, air and trucking</span></a>
+    <a class="tile" href="#vessels"><span class="ti">${IC.ship}</span><b>Vessels for sale</b><span>Ships, workboats, barges</span></a>
+    <a class="tile" href="#charter"><span class="ti">${IC.anchor}</span><b>Chartering</b><span>Tonnage and requirements</span></a>
+    <a class="tile" href="#space"><span class="ti">${IC.grid}</span><b>Container space</b><span>NVOCC slots by sailing</span></a>
+    <a class="tile" href="#market"><span class="ti">${IC.chart}</span><b>Market data</b><span>Rate and price history</span></a>
+    <a class="tile" href="#pricing"><span class="ti">${IC.shield}</span><b>Plans and pricing</b><span>Featured, subscriptions, escrow</span></a>
+  </div>`;
+
+/* freight */
+const marketBand = (key, qty) => { const h = rateHist[key]; const last = h[h.length - 1]; return {low: last.p25 * qty, mid: last.med * qty, high: last.p75 * qty}; };
+V.freight = () => {
+  fixFq(); const f = S.fq; const key = `${f.mode}:${f.o}-${f.d}`; const lane = LANES.find(l => laneKey(l) === key);
+  const qty = Math.max(1, +f.qty || 1); const unitQty = QTY[f.mode];
+  let rows = D.freight.filter(x => x.lane === key && live(L(x.listingId))).map(x => ({x, l: L(x.listingId), c: co(L(x.listingId).companyId), total: allIn(x.listingId, qty)}));
+  rows.sort((a, b) => f.sort === 'fast' ? a.x.transit - b.x.transit : f.sort === 'rating' ? companyRating(b.c) - companyRating(a.c) : a.total - b.total);
+  const band = marketBand(key, qty / unitQty);
+  const bandLo = band.low * 0.9, bandHi = band.high * 1.1; const pos = v => Math.max(0, Math.min(100, (v - bandLo) / (bandHi - bandLo) * 100));
+  return `
+  <div class="stack"><h1>${locName(f.o)} to ${locName(f.d)}</h1></div>
+  <div class="card stack">${freightForm('freight')}</div>
+  <div class="card stack estband">
+    <div class="row between"><span class="row" style="gap:6px"><span class="pill sea">${IC.spark} AI estimate</span><span class="small muted">based on ${rateHist[key][11].n} deals and quotes in the last 30 days</span></span></div>
+    <div class="row between"><span class="price num">${money(band.low, lane[4])} – ${money(band.high, lane[4])}</span><span class="small muted">typical all-in for ${qty} ${UNIT[f.mode].replace('per ','× ')}</span></div>
+    <div class="bar" aria-hidden="true"><span class="rng" style="left:${pos(band.low)}%;width:${pos(band.high) - pos(band.low)}%"></span><span class="md" style="left:${pos(band.mid)}%"></span>${rows.slice(0,1).map(r => `<span class="mk" style="left:${pos(r.total)}%" title="Best quote"></span>`).join('')}</div>
+    <div class="xs muted">Orange marker = best quote below. Teal band = middle half of the market.</div>
+  </div>
+  <div class="row between"><b>${rows.length} verified quotes</b><div class="chips">${[['price','Cheapest'],['fast','Fastest'],['rating','Best rated']].map(([k, n]) => `<button class="chip ${f.sort === k ? 'on' : ''}" data-act="fqSort" data-k="${k}">${n}</button>`).join('')}</div></div>
+  <div class="stack">${rows.length ? rows.map((r, i) => quoteCard(r, i, qty, band)).join('') : `<div class="empty">No published rates on this lane yet.</div>`}</div>
+  <div class="card row between"><div class="stack" style="gap:2px"><b>Need a custom quote?</b><span class="small muted">Send one request to up to 10 matching forwarders. Replies use the same breakdown format.</span></div><button class="btn sea" data-act="rfq">Request quotes</button></div>`;
+};
+const quoteCard = ({x, l, c, total}, i, qty, band) => {
+  const ch = D.charges.filter(k => k.rateId === l.id);
+  const diff = (total - band.mid) / band.mid * 100;
+  return `<article class="card qcard">
+    <div class="qtop">
+      <div class="qprov">${avatar(c)}<div style="min-width:0"><div>${coLine(c)}</div>${ratingLine(c)}</div></div>
+      <div class="qprice"><div class="price num">${money(total, x.cur)}</div><div class="xs muted">all-in, ${qty} ${UNIT[x.mode].replace('per ','× ')}</div></div>
+    </div>
+    <div class="row" style="gap:6px">${i === 0 && S.fq.sort === 'price' ? '<span class="pill good">Lowest price</span>' : ''}${l.featured ? '<span class="pill feat">Featured</span>' : ''}<span class="pill">${x.transit} days transit</span><span class="vsmkt ${diff < 0 ? 'down' : 'up'}">${diff < 0 ? '▼' : '▲'} ${Math.abs(diff).toFixed(0)}% vs market</span></div>
+    <details><summary class="small" style="cursor:pointer;color:var(--sea);font-weight:600">Cost breakdown (${ch.length} items)</summary>
+      <table class="brk"><tbody>${ch.map(k => { const per = /per (container|cbm|kg|trip)/.test(k.basis); const amt = per ? k.amount * qty : k.amount; return `<tr><td><span class="code">${k.code}</span>${CHG[k.code]}<div class="xs muted">${k.amount ? `${money(k.amount, x.cur, k.amount < 20)} ${k.basis}` : k.basis}</div></td><td>${money(amt, x.cur)}</td></tr>`; }).join('')}<tr class="tot"><td>Total all-in</td><td>${money(total, x.cur)}</td></tr></tbody></table>
+    </details>
+    <div class="row between">${freshTag(l)}<div class="row" style="gap:6px"><button class="btn sm" data-act="enquire" data-l="${l.id}">Ask</button><button class="btn primary sm" data-act="bookFreight" data-l="${l.id}">Book</button></div></div>
+  </article>`;
+};
+
+/* vessels for sale */
+const regionOf = p => borneo.includes(p) ? 'bor' : 'pen';
+V.vessels = () => {
+  const f = S.vf;
+  let rows = D.sale.map(d => ({d, l: L(d.listingId), v: vessel(d.vesselId)})).filter(r => live(r.l) && (f.type === 'all' || r.v.type === f.type) && (!f.max || r.d.asking <= +f.max) && (f.region === 'all' || regionOf(r.v.port) === f.region));
+  rows.sort((a, b) => f.sort === 'priceA' ? a.d.asking - b.d.asking : f.sort === 'priceD' ? b.d.asking - a.d.asking : f.sort === 'year' ? b.v.year - a.v.year : (b.l.featured - a.l.featured) || (b.l.lastVerified - a.l.lastVerified));
+  return `
+  
+  <div class="chips scroll">${[['all','All'], ...Object.entries(VTYPES).map(([k, t]) => [k, t.n])].map(([k, n]) => `<button class="chip ${f.type === k ? 'on' : ''}" data-act="vfType" data-k="${k}">${n}</button>`).join('')}</div>
+  <div class="fgrid">
+    <div class="field"><label for="vf-max">Max price</label><select id="vf-max" data-ch="vfMax"><option value="">Any price</option>${[1e6, 2e6, 5e6, 1e7].map(v => `<option value="${v}" ${+f.max === v ? 'selected' : ''}>Up to ${short(v)}</option>`).join('')}</select></div>
+    <div class="field"><label for="vf-reg">Location</label><select id="vf-reg" data-ch="vfReg"><option value="all">SG, MY and Batam</option><option value="pen" ${f.region === 'pen' ? 'selected' : ''}>Peninsular MY, SG, Batam</option><option value="bor" ${f.region === 'bor' ? 'selected' : ''}>East Malaysia</option></select></div>
+
+  </div>
+  <div class="row between"><span class="small muted">${rows.length} vessels</span><select id="vf-sort" aria-label="Sort" class="mini" data-ch="vfSort">${[['new','Featured, then newest'],['priceA','Price, low to high'],['priceD','Price, high to low'],['year','Newest build']].map(([k, n]) => `<option value="${k}" ${f.sort === k ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
+  <div class="grid">${rows.map(({d, l, v}) => { const c = co(l.companyId); const val = valuation(v); const dv = (d.asking - val.mid) / val.mid * 100; return `
+    <article class="card lcard link" data-href="#vessel-${l.id}">
+      <div class="art">${vesselArt(VTYPES[v.type].art, c.color)}<div class="tags">${l.featured ? '<span class="pill feat">Featured</span>' : ''}<span class="pill">${VTYPES[v.type].n}</span></div></div>
+      <div class="body">
+        <div class="row between"><b>${esc(v.name)}</b><span class="xs mono muted">IMO ${v.imo}</span></div>
+        <div class="price num">${money(d.asking)}</div>
+        <div class="meta"><span>Built ${v.year}</span><span>${nf0.format(v.size)} ${VTYPES[v.type].sizeU}</span><span>${v.flag} flag</span><span>${IC.pin} ${locName(v.port)}</span></div>
+        <div class="xs"><span class="${Math.abs(dv) < 5 ? 'muted' : dv > 0 ? 'up' : 'down'}">${Math.abs(dv) < 5 ? 'In line with' : `${Math.abs(dv).toFixed(0)}% ${dv > 0 ? 'above' : 'below'}`} AI valuation</span></div>
+        <div class="row between">${freshTag(l)}<span class="xs muted">${esc(c.name.replace(/ (Pte Ltd|Sdn Bhd)$/,''))}</span></div>
+      </div></article>`; }).join('') || '<div class="empty">No vessels match. Try another type or price.</div>'}</div>`;
+};
+V.vessel = (id) => {
+  const l = L(id); if (!l) return V.notfound(); const d = detail(l); const v = vessel(d.vesselId); const c = co(l.companyId); const val = valuation(v);
+  const hist = priceHist[v.type];
+  const lo = val.low * .85, hi = Math.max(val.high, d.asking) * 1.08; const pos = x => (x - lo) / (hi - lo) * 100;
+  setTimeout(() => startAis(v), 0);
+  return `
+  ${back('#vessels', 'Vessels for sale')}
+  <div class="two">
+    <div class="stack">
+      <div class="card lcard" style="padding:0"><div class="art" style="aspect-ratio:16/7">${vesselArt(VTYPES[v.type].art, c.color)}<div class="tags">${l.featured ? '<span class="pill feat">Featured</span>' : ''}<span class="pill">${VTYPES[v.type].n}</span></div></div></div>
+      <div class="stack" style="gap:4px"><h1>${esc(v.name)}</h1><div class="meta"><span>${esc(l.title)}</span><span class="mono">IMO ${v.imo}</span><span class="mono">MMSI ${v.mmsi}</span></div></div>
+      <div class="card stack">
+        <div class="row between"><h3>Live position</h3><span class="live">AIS live</span></div>
+        <div class="mapbox">${mapSvg(v)}</div>
+        <div class="small" id="ais-info">${aisInfo(v)}</div>
+      </div>
+      <div class="card stack"><h3>Specifications</h3><div class="specs">
+        ${[['Type', VTYPES[v.type].n],['Year built', v.year],['Builder', v.builder],['Flag', v.flag],['Class', v.cls],[VTYPES[v.type].sizeU === 'BHP' ? 'Power' : 'Size', `${nf0.format(v.size)} ${VTYPES[v.type].sizeU}`],['LOA', `${v.loa} m`],['Beam', `${v.beam} m`],['Location', locName(v.port)],['Survey', d.survey],['Delivery', d.delivery]].map(([k, x]) => `<div><span>${k}</span><span>${esc(x)}</span></div>`).join('')}
+      </div><p class="small" style="margin:0">${esc(d.desc)}</p></div>
+      <div class="card stack"><div class="row between"><h3>${VTYPES[v.type].n} prices, 24 months</h3><span class="xs muted">median sale price, USD</span></div><div class="chart">${lineChart(hist.map(h => ({v: h.v})), {labels: hist.map((h, i) => monthLabel(23 - i)), fmt: x => short(x, '')})}</div></div>
+    </div>
+    <div class="stack">
+      <div class="card stack">
+        <div class="eyebrow">Asking price</div><div class="price lg num">${money(d.asking)}</div>
+        <div class="estband">
+          <div class="row" style="gap:6px"><span class="pill sea">${IC.spark} AI valuation</span><b class="num">${short(val.low)} – ${short(val.high)}</b></div>
+          <div class="bar"><span class="rng" style="left:${pos(val.low)}%;width:${pos(val.high) - pos(val.low)}%"></span><span class="md" style="left:${pos(val.mid)}%"></span><span class="mk" style="left:${pos(d.asking)}%"></span></div>
+          <div class="xs muted">Comparable ${VTYPES[v.type].n.toLowerCase()} sales, adjusted for age (${2026 - v.year} years), size and flag. Orange = asking.</div>
+        </div>
+        ${freshTag(l)}
+        <button class="btn primary block" data-act="offer" data-l="${l.id}">Make an offer</button>
+        <button class="btn block" data-act="enquire" data-l="${l.id}">${IC.wa} Enquire (WhatsApp or chat)</button>
+        <div class="xs muted">Deposit of 10% can be held in SeaHub Secure escrow until delivery.</div>
+      </div>
+      ${companyCard(c, l.companyId !== myCo())}
+    </div>
+  </div>`;
+};
+const companyCard = (c) => `<div class="card stack"><div class="row">${avatar(c)}<div style="min-width:0;flex:1"><div>${coLine(c)}</div><div class="xs muted">${c.regType} ${esc(c.regNo)} · since ${c.since} · ${esc(c.city)}</div></div></div>${ratingLine(c)}<div class="small muted">${c.deals} completed deals on SeaHub</div><a class="btn sm" href="#company-${c.id}">View profile and reviews</a></div>`;
+
+/* charter */
+V.charter = () => {
+  const f = S.cf;
+  const tabs = `<div class="seg">${[['tonnage',`Open vessels (${D.charter.length})`],['reqs',`Requirements (${D.reqs.length})`]].map(([k, n]) => `<button class="${f.tab === k ? 'on' : ''}" data-act="cfTab" data-k="${k}">${n}</button>`).join('')}</div>`;
+  if (f.tab === 'reqs') {
+    const canOffer = ['broker','seller'].includes(S.role);
+    return `${tabs}
+    <div class="row between"><span class="small muted">Posted by verified charterers. Owners and brokers can offer a vessel.</span><button class="btn sea sm" data-act="postReq">Post a requirement</button></div>
+    <div class="stack">${D.reqs.map(r => { const l = L(r.listingId); const c = co(l.companyId); return `<article class="card stack" style="gap:8px">
+      <div class="row between"><span class="pill sea">${esc(r.vtype)} wanted</span><span class="xs muted">Laycan from ${dfmt(r.laycan)}</span></div>
+      <b>${esc(r.cargo)}</b>
+      <div class="meta"><span>${esc(r.size)}</span><span>${locName(r.load)} → ${locName(r.disch)}</span><span>${esc(r.period)}</span></div>
+      <div class="row between"><div>${coLine(c)}</div><div class="row" style="gap:6px">${freshTag(l)}<button class="btn sm ${canOffer ? 'primary' : ''}" data-act="${canOffer ? 'offerVessel' : 'enquire'}" data-l="${l.id}">${canOffer ? 'Offer my vessel' : 'Contact'}</button></div></div>
+    </article>`; }).join('')}</div>`;
+  }
+  let rows = D.charter.map(d => ({d, l: L(d.listingId), v: vessel(d.vesselId)})).filter(r => live(r.l) && (f.type === 'all' || r.v.type === f.type) && (f.region === 'all' || regionOf(r.d.openPort) === f.region));
+  rows.sort((a, b) => (b.l.featured - a.l.featured) || a.d.openFrom - b.d.openFrom);
+  return `${tabs}
+  <div class="chips scroll">${[['all','All'], ...Object.entries(VTYPES).filter(([k]) => k !== 'bulk').map(([k, t]) => [k, t.n])].map(([k, n]) => `<button class="chip ${f.type === k ? 'on' : ''}" data-act="cfType" data-k="${k}">${n}</button>`).join('')}</div>
+  <div class="fgrid"><div class="field"><label for="cf-reg">Open area</label><select id="cf-reg" data-ch="cfReg"><option value="all">Anywhere</option><option value="pen" ${f.region === 'pen' ? 'selected' : ''}>Peninsular MY, SG, Batam</option><option value="bor" ${f.region === 'bor' ? 'selected' : ''}>East Malaysia</option></select></div></div>
+  <div class="grid">${rows.map(({d, l, v}) => { const c = co(l.companyId); const soon = d.openFrom <= NOW + 3 * DAY; return `
+    <article class="card lcard link" data-href="#ch-${l.id}">
+      <div class="art">${vesselArt(VTYPES[v.type].art, c.color)}<div class="tags">${l.featured ? '<span class="pill feat">Featured</span>' : ''}<span class="pill">${esc(d.ctype)}</span></div></div>
+      <div class="body">
+        <div class="row between"><b>${esc(v.name)}</b><span class="pill ${soon ? 'good' : ''}">${soon ? 'Open now' : `Open ${dfmt(d.openFrom)}`}</span></div>
+        <div class="price num">${money(d.rate, d.cur)}<span class="small muted"> /${d.rateUnit}</span></div>
+        <div class="meta"><span>${VTYPES[v.type].n}</span><span>${nf0.format(v.size)} ${VTYPES[v.type].sizeU}</span><span>Built ${v.year}</span><span>${IC.pin} ${locName(d.openPort)}</span></div>
+        <div class="row between">${freshTag(l)}<span class="xs muted">${esc(c.name.replace(/ (Pte Ltd|Sdn Bhd)$/,''))}</span></div>
+      </div></article>`; }).join('') || '<div class="empty">No open vessels match.</div>'}</div>`;
+};
+V.ch = (id) => {
+  const l = L(id); if (!l) return V.notfound(); const d = detail(l); const v = vessel(d.vesselId); const c = co(l.companyId);
+  setTimeout(() => startAis(v), 0);
+  return `${back('#charter', 'Chartering')}
+  <div class="two"><div class="stack">
+    <div class="card lcard" style="padding:0"><div class="art" style="aspect-ratio:16/7">${vesselArt(VTYPES[v.type].art, c.color)}</div></div>
+    <div class="stack" style="gap:4px"><h1>${esc(v.name)}</h1><div class="meta"><span>${VTYPES[v.type].n} for ${esc(d.ctype.toLowerCase())}</span><span class="mono">IMO ${v.imo}</span><span class="mono">MMSI ${v.mmsi}</span></div></div>
+    <div class="card stack"><div class="row between"><h3>Live position</h3><span class="live">AIS live</span></div><div class="mapbox">${mapSvg(v)}</div><div class="small" id="ais-info">${aisInfo(v)}</div></div>
+    <div class="card stack"><h3>Charter terms and vessel</h3><div class="specs">${[['Charter type', d.ctype],['Open port', locName(d.openPort)],['Open from', dfmtY(d.openFrom)],['Minimum period', d.minPeriod],['Trading area', d.area],['Year built', v.year],['Size', `${nf0.format(v.size)} ${VTYPES[v.type].sizeU}`],['LOA', `${v.loa} m`],['Flag', v.flag],['Class', v.cls]].map(([k, x]) => `<div><span>${k}</span><span>${esc(x)}</span></div>`).join('')}</div></div>
+  </div><div class="stack">
+    <div class="card stack"><div class="eyebrow">Indicative rate</div><div class="price lg num">${money(d.rate, d.cur)}<span class="small muted"> per ${d.rateUnit}</span></div>
+      <div class="small muted">Fuel, port dues and crew victualling per charter party. Rate negotiable for longer periods.</div>
+      ${freshTag(l)}
+      <button class="btn primary block" data-act="fixCharter" data-l="${l.id}">Propose fixture</button>
+      <button class="btn block" data-act="enquire" data-l="${l.id}">${IC.wa} Enquire</button>
+      <div class="xs muted">Hire can be paid into SeaHub Secure and released per hire period.</div>
+    </div>
+    ${companyCard(c)}
+  </div></div>`;
+};
+
+/* container space */
+V.space = () => {
+  const f = S.sf;
+  let rows = D.space.map(d => ({d, l: L(d.listingId), s: D.sailings.find(x => x.id === d.sailingId)})).filter(r => live(r.l) && (f.pol === 'all' || r.s.pol === f.pol) && (f.ctype === 'all' || r.d.ctype === f.ctype));
+  rows.sort((a, b) => (b.l.featured - a.l.featured) || a.s.etd - b.s.etd);
+  return `
+  <div class="fgrid">
+    <div class="field"><label for="sf-pol">Load port</label><select id="sf-pol" data-ch="sfPol"><option value="all">Any</option>${[...new Set(D.sailings.map(s => s.pol))].map(p => `<option value="${p}" ${f.pol === p ? 'selected' : ''}>${locName(p)}</option>`).join('')}</select></div>
+    <div class="field"><label for="sf-ct">Container</label><select id="sf-ct" data-ch="sfCt"><option value="all">Any</option>${['20GP','40HC','40RF'].map(c => `<option ${f.ctype === c ? 'selected' : ''}>${c}</option>`).join('')}</select></div>
+  </div>
+  <div class="small muted">${rows.length} sailings with space</div>
+  <div class="stack">${rows.map(({d, l, s}) => { const c = co(l.companyId); const cut = Math.ceil((d.cutoff - NOW) / DAY); return `
+  <article class="card stack link" data-href="#slot-${l.id}" style="gap:10px">
+    <div class="row between"><div class="stack" style="gap:0"><b style="font-family:var(--f-display);font-size:17px">${locName(s.pol)} → ${locName(s.pod)}</b><span class="xs mono muted">${s.pol} → ${s.pod} · ${esc(s.vessel)} v.${s.voyage}</span></div><div class="qprice"><div class="price num">${money(d.price)}</div><div class="xs muted">per ${d.ctype}</div></div></div>
+    <div class="row between"><span class="meta"><span>${d.ctype}${d.soc ? ' SOC' : ''}</span><span>ETD ${dfmt(s.etd)} → ETA ${dfmt(s.eta)}</span></span>${cut <= 3 ? `<span class="pill warn">Cut-off in ${cut} d</span>` : l.featured ? '<span class="pill feat">Featured</span>' : ''}</div>
+    <div class="stack" style="gap:4px"><div class="row between xs"><span>${d.left} of ${d.total} slots left</span><span class="muted">${esc(d.incl)}</span></div><div class="slots"><i style="width:${d.left / d.total * 100}%"></i></div></div>
+    <div class="row between"><div>${coLine(c)}</div>${freshTag(l)}</div>
+  </article>`; }).join('') || '<div class="empty">No sailings match.</div>'}</div>`;
+};
+V.slot = (id) => {
+  const l = L(id); if (!l) return V.notfound(); const d = detail(l); const s = D.sailings.find(x => x.id === d.sailingId); const c = co(l.companyId);
+  return `${back('#space', 'Container space')}
+  <div class="two"><div class="stack">
+    <div class="stack" style="gap:4px"><div class="eyebrow">${d.ctype} slots</div><h1>${locName(s.pol)} → ${locName(s.pod)}</h1><div class="meta"><span>${esc(s.vessel)} voyage ${s.voyage}</span><span>${esc(s.service)}</span></div></div>
+    <div class="card stack"><h3>Sailing</h3><ol class="tl">
+      <li class="done"><span class="dot">✓</span><div><b>Booking cut-off</b><div class="small muted">${dfmtY(d.cutoff)}</div></div></li>
+      <li class="now"><span class="dot"></span><div><b>Departs ${locName(s.pol)}</b><div class="small muted">ETD ${dfmtY(s.etd)}</div></div></li>
+      <li><span class="dot"></span><div><b>Arrives ${locName(s.pod)}</b><div class="small muted">ETA ${dfmtY(s.eta)} · ${Math.round((s.eta - s.etd) / DAY)} days</div></div></li>
+    </ol></div>
+    <div class="card stack"><h3>Terms</h3><div class="specs">${[['Container', d.ctype + (d.soc ? ' (shipper owned)' : '')],['Price includes', d.incl],['Slots available', `${d.left} of ${d.total}`],['Payment', 'Upfront or SeaHub Secure until B/L issue'],['Free time at destination', '7 days combined'],['Max weight', d.ctype === '20GP' ? '21.6 t' : '26.5 t']].map(([k, x]) => `<div><span>${k}</span><span>${esc(x)}</span></div>`).join('')}</div></div>
+  </div><div class="stack">
+    <div class="card stack"><div class="eyebrow">Price per box</div><div class="price lg num">${money(d.price)}</div>
+      <div class="stack" style="gap:4px"><div class="slots"><i style="width:${d.left / d.total * 100}%"></i></div><span class="xs muted">${d.left} slots left</span></div>${freshTag(l)}
+      <button class="btn primary block" data-act="bookSpace" data-l="${l.id}" ${d.left ? '' : 'disabled'}>Book slots</button><button class="btn block" data-act="enquire" data-l="${l.id}">${IC.wa} Ask a question</button></div>
+    ${companyCard(c)}
+  </div></div>`;
+};
+
+/* market */
+V.market = () => {
+  const m = S.mk; const h = rateHist[m.lane]; const lane = LANES.find(l => laneKey(l) === m.lane); const ph = priceHist[m.vtype];
+  const ch = (h[11].med - h[0].med) / h[0].med * 100; const pch = (ph[23].v - ph[11].v) / ph[11].v * 100;
+  return `<div class="stack"><span class="small muted">From quotes, bookings and closed deals on SeaHub. Updated daily.</span></div>
+  <section class="card stack">
+    <div class="row between"><h2>Freight rate history</h2><span class="pill ${ch > 0 ? 'bad' : 'good'}">${ch > 0 ? '▲' : '▼'} ${Math.abs(ch).toFixed(0)}% in 12 months</span></div>
+    <div class="field"><label for="mk-lane">Route</label><select id="mk-lane" data-ch="mkLane">${LANES.map(l => `<option value="${laneKey(l)}" ${laneKey(l) === m.lane ? 'selected' : ''}>${MODES[l[0]]}: ${locName(l[1])} → ${locName(l[2])}</option>`).join('')}</select></div>
+    <div class="row between"><span class="price num">${money(h[11].med, lane[4], lane[0] === 'AIR')}</span><span class="small muted">median all-in ${UNIT[lane[0]]}${lane[0] === 'LCL' ? ' (5 cbm)' : lane[0] === 'AIR' ? ' (500 kg)' : ''}, this month</span></div>
+    <div class="chart">${lineChart(h.map(x => ({v: x.med, lo: x.p25, hi: x.p75})), {band: true, labels: h.map((x, i) => monthLabel(11 - i)), fmt: x => nf0.format(x)})}</div>
+    <div class="xs muted">Line = median. Band = middle half of quotes (25th to 75th percentile). ${lane[4]}.</div>
+  </section>
+  <section class="card stack">
+    <div class="row between"><h2>Vessel price history</h2><span class="pill ${pch > 0 ? 'good' : 'bad'}">${pch > 0 ? '▲' : '▼'} ${Math.abs(pch).toFixed(0)}% in 12 months</span></div>
+    <div class="chips scroll">${Object.entries(VTYPES).map(([k, t]) => `<button class="chip ${m.vtype === k ? 'on' : ''}" data-act="mkType" data-k="${k}">${t.n}</button>`).join('')}</div>
+    <div class="row between"><span class="price num">${money(ph[23].v)}</span><span class="small muted">median sale, ${VTYPES[m.vtype].n.toLowerCase()} around ${nf0.format(VTYPES[m.vtype].ref)} ${VTYPES[m.vtype].sizeU}, 10 to 15 years old</span></div>
+    <div class="chart">${lineChart(ph.map(x => ({v: x.v})), {labels: ph.map((x, i) => monthLabel(23 - i)), fmt: x => short(x, '')})}</div>
+  </section>
+  <section class="card stack"><h2>All routes</h2><div class="tablewrap"><table class="data"><thead><tr><th>Route</th><th>Mode</th><th>Median now</th><th>vs last month</th><th>12 months</th></tr></thead><tbody>
+    ${LANES.map(l => { const k = laneKey(l); const r = rateHist[k]; const c1 = (r[11].med - r[10].med) / r[10].med * 100; return `<tr style="cursor:pointer" data-act="goMarket" data-lane="${k}"><td>${locName(l[1])} → ${locName(l[2])}</td><td>${l[0]}</td><td class="num">${money(r[11].med, l[4], l[0] === 'AIR')}</td><td class="num ${c1 > 0 ? 'up' : 'down'}">${c1 > 0 ? '+' : ''}${c1.toFixed(1)}%</td><td>${sparkline(r.map(x => x.med), 80, 22)}</td></tr>`; }).join('')}
+  </tbody></table></div></section>`;
+};
+
+/* inbox */
+V.inbox = () => {
+  const mine = threads.filter(t => S.role === 'admin' || t.buyer === myCo() || t.seller === myCo());
+  mine.sort((a, b) => lastMsg(b).at - lastMsg(a).at);
+  const notes = notifications.filter(n => n.to === myCo()).sort((a, b) => b.at - a.at);
+  return `
+  ${notes.length ? `<section class="stack"><h3>WhatsApp alerts sent to you</h3>${notes.slice(0, 3).map(n => `<div class="wa-bubble"><span class="waic">${IC.wa}</span><div style="flex:1;min-width:0"><div class="row between"><b>${esc(n.title)}</b><span class="xs muted">${ago(n.at) === 'today' ? new Date(n.at).toLocaleTimeString('en-SG', {hour:'numeric', minute:'2-digit'}) : ago(n.at)}</span></div>${esc(n.body)}</div></div>`).join('')}</section>` : ''}
+  <section class="card" style="padding:4px 12px">${mine.length ? mine.map(t => { const other = co(t.buyer === myCo() ? t.seller : t.buyer); const lm = lastMsg(t); const l = L(t.listingId); return `
+    <div class="thread-row" data-href="#thread-${t.id}">${avatar(other)}<div style="min-width:0"><div class="row between" style="flex-wrap:nowrap"><b class="small" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(other.name)}</b></div><div class="xs muted" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(l.title)}</div><div class="prev">${lm.channel === 'whatsapp' ? `<span style="color:var(--wa)">${IC.wa}</span> ` : ''}${esc(lm.body)}</div></div><div class="stack" style="gap:6px;align-items:flex-end"><span class="xs muted">${ago(lm.at)}</span>${t.unreadFor === myCo() ? '<span class="unread"></span>' : ''}</div></div>`; }).join('') : '<div class="empty" style="margin:12px 0">No conversations yet. Enquiries on your listings will show here.</div>'}</section>`;
+};
+const lastMsg = t => messages.filter(m => m.threadId === t.id).sort((a, b) => b.at - a.at)[0];
+const QUICK = {buyer: ['Is it still available?','What is your best price?','Can you share documents?','Please call me'], seller: ['Yes, still available','Sending documents now','We can offer 5% off','Available for inspection this week']};
+V.thread = (id) => {
+  const t = threads.find(x => x.id === id); if (!t) return V.notfound();
+  if (t.unreadFor === myCo()) t.unreadFor = null;
+  const iAmBuyer = t.buyer === myCo(); const other = co(iAmBuyer ? t.seller : t.buyer); const l = L(t.listingId);
+  const ms = messages.filter(m => m.threadId === id).sort((a, b) => a.at - b.at);
+  const href = l.section === 'sale' ? `#vessel-${l.id}` : l.section === 'charter' ? `#ch-${l.id}` : l.section === 'space' ? `#slot-${l.id}` : l.section === 'freight' ? '#freight' : '#charter';
+  return `${back('#inbox', 'Inbox')}
+  <div class="card row">${avatar(other)}<div style="flex:1;min-width:0"><div>${coLine(other)}</div><a class="xs" href="${href}">${esc(l.title)}</a><div style="margin-top:4px"><span class="pill wa">${IC.wa} WhatsApp linked</span></div></div></div>
+  <div class="chat" id="chat">${ms.map(m => `<div class="msg ${m.from === myCo() ? 'me' : ''}">${esc(m.body)}<div class="t">${m.channel === 'whatsapp' ? `<span style="color:var(--wa)">${IC.wa}</span> via WhatsApp ·` : ''} ${new Date(m.at).toLocaleString('en-SG', {day:'numeric', month:'short', hour:'numeric', minute:'2-digit'})}</div></div>`).join('')}</div>
+  <div class="chips scroll">${QUICK[iAmBuyer ? 'buyer' : 'seller'].map(q => `<button class="chip" data-act="quick" data-t="${t.id}" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>
+  <form class="row" data-form="send" data-t="${t.id}" style="flex-wrap:nowrap"><div class="field" style="flex:1"><label for="msg-in" class="xs">Message</label><input id="msg-in" placeholder="Type a reply" autocomplete="off"></div><button class="btn primary" style="align-self:flex-end">Send</button></form>`;
+};
+
+/* account / dashboard */
+V.account = () => {
+  const r = me();
+  if (r.k === 'admin') return V.admin();
+  const c = co(r.co);
+  const myL = listings.filter(l => l.companyId === c.id);
+  const myD = deals.filter(d => d.buyer === c.id || d.seller === c.id);
+  const lister = c.roles.some(x => ['forwarder','nvocc','broker','seller','charterer'].includes(x));
+  const openThreads = threads.filter(t => t.buyer === c.id || t.seller === c.id).length;
+  return `
+  <div class="row">${avatar(c)}<div style="flex:1;min-width:0"><div class="eyebrow">${r.label} · ${esc(r.user)}</div><h1>${esc(c.name)}</h1><div class="row" style="gap:8px">${vbadge(c)}<span class="xs muted">${c.regType} ${esc(c.regNo)}</span><span class="pill">${c.plan} plan</span></div></div></div>
+  <div class="kpis">
+    <div class="kpi"><div class="v num">${myL.filter(live).length}</div><div class="l">Live listings</div></div>
+    <div class="kpi"><div class="v num">${openThreads}</div><div class="l">Conversations</div></div>
+    <div class="kpi"><div class="v num">${myD.filter(d => d.stage < 5).length}</div><div class="l">Deals in progress</div></div>
+    <div class="kpi"><div class="v num">${mins(c.respMins)}</div><div class="l">Median reply time</div></div>
+  </div>
+  <button class="card row between" data-act="roleSheet" style="border:0;cursor:pointer;text-align:left;flex-wrap:nowrap"><span><span class="xs muted">Prototype role</span><br><b>${esc(r.label)}</b></span><span class="btn sm">Switch</span></button>
+  <div class="menu">
+    <a href="#post"><span class="mi">${IC.plus}</span>Post a listing<span class="chev">›</span></a>
+    <a href="#deals"><span class="mi">${IC.shield}</span>Deals and escrow<span class="chev">›</span></a>
+    <a href="#market"><span class="mi">${IC.chart}</span>Market data<span class="chev">›</span></a>
+    <a href="#pricing"><span class="mi">${IC.grid}</span>Plans and pricing<span class="chev">›</span></a>
+  </div>
+  ${lister ? `<section class="stack"><div class="sect-head"><h2>My listings</h2><a href="#post">Post new</a></div>${myL.length ? `<div class="card" style="padding:0"><div class="tablewrap"><table class="data"><thead><tr><th>Listing</th><th>Status</th><th>Views</th><th></th></tr></thead><tbody>${myL.slice(0, 12).map(l => { const left = Math.ceil((l.expiresAt - NOW) / DAY); return `<tr><td><b class="small">${esc(l.title)}</b><div class="xs muted">${sectionName(l.section)} · verified ${ago(l.lastVerified)}</div></td><td>${!live(l) ? '<span class="pill bad">Expired</span>' : left <= 3 ? `<span class="pill warn">${left} d left</span>` : `<span class="pill good">${left} d left</span>`}${l.featured ? ' <span class="pill feat">Featured</span>' : ''}</td><td class="num">${l.views}</td><td><div class="row" style="gap:4px;flex-wrap:nowrap"><button class="btn sm" data-act="refresh" data-l="${l.id}">Refresh</button>${l.featured ? '' : `<button class="btn sm" data-act="boost" data-l="${l.id}">Boost</button>`}</div></td></tr>`; }).join('')}</tbody></table></div></div>` : '<div class="empty">No listings yet.</div>'}</section>` : ''}
+  <section class="two">
+    <div class="card stack"><h3>WhatsApp alerts</h3>
+      ${savedSearches().map(s => `<div class="row between"><div class="stack" style="gap:0"><span class="small"><b>${esc(s[0])}</b></span><span class="xs muted">${esc(s[1])}</span></div><span class="pill wa">${IC.wa} On</span></div>`).join('<hr class="rule">')}
+      <button class="btn sm" data-act="newAlert">Add an alert</button>
+    </div>
+    <div class="card stack"><h3>Plan</h3><div class="row between"><b>${c.plan}</b><span class="small muted">${c.plan === 'Free' ? '3 free listings' : c.plan === 'Pro' ? 'SGD 149 / month' : 'SGD 399 / month'}</span></div><div class="small muted">${c.plan === 'Free' ? 'Upgrade to list more, get featured credits and RFQ priority.' : `${c.plan === 'Pro' ? 4 : 12} featured credits a month, market data exports, priority in RFQ matching.`}</div><a class="btn sm" href="#pricing">See plans</a></div>
+  </section>
+  <section class="card stack"><h3>Company verification</h3>
+    <div class="row between"><span class="small">${c.regType === 'UEN' ? 'ACRA' : 'SSM'} registry check</span><span class="pill good">Passed</span></div>
+    ${licencesFor(c).map(x => `<div class="row between"><span class="small">${esc(x[0])}</span><span class="pill ${x[1] === 'Valid' ? 'good' : 'warn'}">${esc(x[1])}</span></div>`).join('')}
+    <div class="xs muted">Next annual re-check due ${dfmtY(NOW + 210 * DAY)}.</div>
+  </section>`;
+};
+const sectionName = s => ({freight:'Freight rate', sale:'Vessel for sale', charter:'Charter', req:'Charter requirement', space:'Container space'}[s]);
+const savedSearches = () => ({shipper: [['Singapore → Rotterdam, 40HC','Price drops, daily'],['Port Klang → Jebel Ali','New quotes, instant']], forwarder: [['New RFQs on SG ↔ Europe','Instant'],['Johor trucking RFQs','Instant']], nvocc: [['RFQs needing space ex Singapore','Instant']], broker: [['AHTS 5,000+ BHP for sale','New listings, instant'],['Barge requirements, Sarawak','Instant']], seller: [['Enquiries on my listings','Instant'],['Tug prices, monthly index','Monthly']], charterer: [['Flat top barges open Batam / Johor','Instant'],['Crew boats open Singapore','Daily']]}[S.role] || []);
+const licencesFor = c => c.roles.includes('forwarder') ? [['Freight forwarder registration','Valid'],['Customs permit account','Valid']] : c.roles.includes('nvocc') ? [['NVOCC tariff filing','Valid'],['Bill of lading specimen','Valid']] : c.roles.includes('broker') ? [['Shipbroker credentials','Valid'],['Professional indemnity insurance','Expires in 40 days']] : c.roles.includes('seller') ? [['Vessel registry certificates','Valid']] : [['Business profile','Valid']];
+const dealRow = d => { const l = L(d.listingId); const other = co(d.buyer === myCo() ? d.seller : d.buyer); const st = STAGES[d.section === 'req' ? 'charter' : d.section]; return `<div class="card row link" data-href="#deal-${d.id}" style="flex-wrap:nowrap">${avatar(other)}<div style="flex:1;min-width:0"><b class="small" style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(l.title)}</b><div class="xs muted">${d.buyer === myCo() ? 'From' : 'To'} ${esc(other.name)}</div><div class="row" style="gap:6px;margin-top:4px"><span class="pill ${d.stage >= 5 ? 'good' : 'sea'}">${st[d.stage]}</span>${d.escrow ? `<span class="pill">${IC.shield} Escrow</span>` : ''}${d.stage >= 5 && !d.reviewed ? '<span class="pill warn">Review due</span>' : ''}</div></div><div class="qprice"><b class="num small">${short(d.amount, d.cur)}</b></div></div>`; };
+
+V.deal = (id) => {
+  const d = deals.find(x => x.id === id); if (!d) return V.notfound();
+  const l = L(d.listingId); const st = STAGES[d.section]; const buyer = co(d.buyer), seller = co(d.seller);
+  const isBuyer = myCo() === d.buyer, isSeller = myCo() === d.seller, isAdmin = S.role === 'admin';
+  const escrowAmt = d.amount * d.escrowPct / 100; const fee = d.amount * (d.section === 'sale' ? 0.005 : 0.01);
+  const next = d.stage + 1;
+  const actor = next === 1 || next === 3 && d.section !== 'freight' && d.section !== 'space' ? 'buyer' : next === 4 ? 'buyer' : next === 2 || next === 3 ? 'seller' : 'admin';
+  const who = {1:'buyer', 2:'seller', 3: d.section === 'sale' ? 'seller' : 'seller', 4:'buyer', 5:'admin'}[next];
+  const canAct = next <= 5 && (isAdmin || (who === 'buyer' && isBuyer) || (who === 'seller' && isSeller) || (who === 'admin' && (isBuyer || isAdmin)));
+  const label = {1: `Fund escrow (${money(escrowAmt, d.cur)})`, 2: d.section === 'freight' ? 'Confirm cargo loaded' : d.section === 'sale' ? 'Upload inspection and docs' : d.section === 'charter' ? 'Confirm on hire' : 'Issue B/L', 3: d.section === 'freight' ? 'Mark delivered' : d.section === 'sale' ? 'Confirm vessel delivered' : d.section === 'charter' ? 'Confirm off hire' : 'Mark arrived', 4: 'Confirm and release funds', 5: 'Close deal'}[next];
+  const waitingFor = who === 'buyer' ? buyer.name : who === 'seller' ? seller.name : 'buyer confirmation';
+  return `${''}
+  <div class="stack" style="gap:4px"><div class="eyebrow">${sectionName(d.section)} deal · ${d.id}</div><h1>${esc(l.title)}</h1><div class="meta"><span>Buyer: ${esc(buyer.name)}</span><span>Seller: ${esc(seller.name)}</span></div></div>
+  <div class="two"><div class="stack">
+    <div class="card stack"><h3>Progress</h3><ol class="tl">${st.map((s, i) => `<li class="${i <= d.stage ? 'done' : i === next ? 'now' : ''}"><span class="dot">${i <= d.stage ? '✓' : ''}</span><div><b class="small">${s}</b>${d.events[i] ? `<div class="xs muted">${dfmtY(d.events[i].at)}</div>` : i === next ? `<div class="xs muted">Waiting for ${esc(waitingFor)}</div>` : ''}</div></li>`).join('')}</ol>
+      ${next <= 5 ? (canAct ? `<button class="btn primary" data-act="advance" data-d="${d.id}">${label}</button>` : `<div class="small muted">Next step is with ${esc(waitingFor)}. Switch role to act as them.</div>`) : ''}
+      ${d.stage >= 1 && d.stage < 4 ? `<button class="btn sm" data-act="dispute" data-d="${d.id}" style="align-self:flex-start">Raise a problem</button>` : ''}
+    </div>
+    ${d.stage >= 5 && (isBuyer || isSeller) ? (d.reviewed ? `<div class="card stack"><h3>Review</h3><div class="small muted">Thanks, your review is on ${esc((isBuyer ? seller : buyer).name)}'s profile.</div></div>` : `<form class="card stack" data-form="review" data-d="${d.id}"><h3>Rate ${esc((isBuyer ? seller : buyer).name)}</h3><div class="chips" id="rv-stars">${[1,2,3,4,5].map(n => `<button type="button" class="chip ${n === 5 ? 'on' : ''}" data-act="star" data-n="${n}">${'★'.repeat(n)}</button>`).join('')}</div><div class="field"><label for="rv-text">What went well or badly?</label><textarea id="rv-text">Smooth job, documents on time.</textarea></div><button class="btn primary">Post review</button></form>`) : ''}
+  </div><div class="stack">
+    <div class="card stack"><div class="eyebrow">Deal value</div><div class="price lg num">${money(d.amount, d.cur)}</div>${d.qty ? `<div class="small muted">${d.qty} ${d.section === 'space' ? 'boxes' : 'containers'}</div>` : ''}
+      <hr class="rule">
+      <div class="row between"><span class="row small" style="gap:6px">${IC.shield} <b>SeaHub Secure</b></span><span class="pill ${d.dispute ? 'bad' : d.stage >= 4 ? 'good' : d.stage >= 1 ? 'sea' : ''}">${d.dispute ? 'On hold, dispute' : d.stage >= 4 ? 'Released' : d.stage >= 1 ? 'Funds held' : 'Not funded'}</span></div>
+      <table class="brk"><tbody><tr><td>Held in escrow (${d.escrowPct}%)</td><td>${money(escrowAmt, d.cur)}</td></tr><tr><td>SeaHub fee (${d.section === 'sale' ? '0.5' : '1'}%, paid by seller)</td><td>${money(fee, d.cur)}</td></tr><tr class="tot"><td>Seller receives on release</td><td>${money(escrowAmt - fee, d.cur)}</td></tr></tbody></table>
+      <div class="xs muted">Funds held by a licensed escrow partner. Release needs buyer confirmation or an admin decision.</div>
+    </div>
+    <div class="card stack"><h3>Documents</h3>${(d.section === 'freight' ? ['Booking confirmation','Commercial invoice','Draft B/L'] : d.section === 'sale' ? ['Memorandum of Agreement (MOA)','Class status report','Bill of sale (on delivery)'] : d.section === 'charter' ? ['Fixture recap','Charter party','On-hire survey'] : ['Booking confirmation','B/L']).map((x, i) => `<div class="row between small"><span>${x}</span><span class="pill ${i <= d.stage - 1 || i === 0 ? 'good' : ''}">${i <= d.stage - 1 || i === 0 ? 'Uploaded' : 'Pending'}</span></div>`).join('')}</div>
+  </div></div>`;
+};
+
+/* company */
+V.company = (id) => {
+  const c = co(id); if (!c) return V.notfound();
+  const cl = listings.filter(l => l.companyId === id && live(l));
+  const rv = reviews.filter(r => r.reviewee === id).sort((a, b) => b.at - a.at);
+  return `${back('javascript:history.back()', 'Back')}
+  <div class="row">${avatar(c)}<div style="flex:1;min-width:0"><h1>${esc(c.name)}</h1><div class="row" style="gap:8px">${vbadge(c)}<span class="xs muted">${c.regType} ${esc(c.regNo)} · ${esc(c.city)}, ${c.country === 'SG' ? 'Singapore' : 'Malaysia'}</span></div></div></div>
+  <div class="kpis"><div class="kpi"><div class="v num">${c.ratingCount ? companyRating(c).toFixed(1) : '–'}</div><div class="l">${companyRatingCount(c)} reviews</div></div><div class="kpi"><div class="v num">${mins(c.respMins)}</div><div class="l">Median reply, 90 days</div></div><div class="kpi"><div class="v num">${c.deals}</div><div class="l">Completed deals</div></div><div class="kpi"><div class="v num">${c.since}</div><div class="l">On SeaHub since</div></div></div>
+  <section class="stack"><h2>Reviews</h2>${rv.length ? rv.map(r => `<div class="card stack" style="gap:4px"><div class="row between"><span class="stars">${starStr(r.rating)}</span><span class="xs muted">${dfmtY(r.at)}</span></div><div class="small">${esc(r.text)}</div><div class="xs muted">${esc(co(r.reviewer).name)} · verified deal</div></div>`).join('') : '<div class="empty">No reviews yet.</div>'}</section>
+  <section class="stack"><h2>Live listings (${cl.length})</h2><div class="stack">${cl.slice(0, 8).map(l => `<a class="card row between" style="text-decoration:none;color:var(--ink)" href="${l.section === 'sale' ? `#vessel-${l.id}` : l.section === 'charter' ? `#ch-${l.id}` : l.section === 'space' ? `#slot-${l.id}` : l.section === 'req' ? '#charter' : '#freight'}" ${l.section === 'freight' ? `data-act="openLane" data-lane="${detail(l).lane}"` : ''}><span class="small"><b>${esc(l.title)}</b><br><span class="xs muted">${sectionName(l.section)}</span></span>${freshTag(l)}</a>`).join('') || '<div class="empty">No live listings.</div>'}</div></section>`;
+};
+
+/* post */
+V.post = () => {
+  const r = me();
+  const allowed = {shipper: [], forwarder: ['freight'], nvocc: ['space'], broker: ['sale','charter'], seller: ['sale','charter'], charterer: ['req'], admin: []}[r.k];
+  if (!allowed.length) return `<div class="card stack"><b>${r.k === 'shipper' ? 'Shippers request quotes instead of listing.' : 'Admins do not post listings.'}</b><div class="small muted">Switch to a forwarder, NVOCC, broker, seller or charterer role at the top to try posting.</div>${r.k === 'shipper' ? '<button class="btn sea" data-act="rfq">Request freight quotes</button>' : ''}</div>`;
+  const t = allowed.includes(S.postType) ? S.postType : allowed[0];
+  const vt = Object.entries(VTYPES).map(([k, x]) => `<option value="${k}">${x.n}</option>`).join('');
+  const ports = Object.entries(LOC).filter(([k, x]) => x.lat).map(([k, x]) => `<option value="${k}">${x.n}</option>`).join('');
+  const forms = {
+    freight: `<div class="fgrid"><div class="field"><label for="p-mode">Mode</label><select id="p-mode">${Object.entries(MODES).map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select></div><div class="field"><label for="p-lane">Lane</label><select id="p-lane">${LANES.filter(l => l[0] === 'FCL').map(l => `<option value="${laneKey(l)}">${locName(l[1])} → ${locName(l[2])}</option>`).join('')}</select></div><div class="field"><label for="p-bas">Base freight (USD per 40HC)</label><input id="p-bas" type="number" value="2300"></div><div class="field"><label for="p-tho">THC origin</label><input id="p-tho" type="number" value="160"></div><div class="field"><label for="p-thd">THC destination</label><input id="p-thd" type="number" value="245"></div><div class="field"><label for="p-doc">Documentation</label><input id="p-doc" type="number" value="55"></div><div class="field"><label for="p-baf">BAF</label><input id="p-baf" type="number" value="290"></div><div class="field"><label for="p-td">Transit days</label><input id="p-td" type="number" value="27"></div></div>`,
+    sale: `<div class="fgrid"><div class="field"><label for="p-vname">Vessel name</label><input id="p-vname" value="Sri Pantai 7"></div><div class="field"><label for="p-imo">IMO number</label><input id="p-imo" value="9654321" inputmode="numeric"></div><div class="field"><label for="p-vt">Type</label><select id="p-vt">${vt}</select></div><div class="field"><label for="p-yr">Year built</label><input id="p-yr" type="number" value="2014"></div><div class="field"><label for="p-sz">Size / power</label><input id="p-sz" type="number" value="3200"></div><div class="field"><label for="p-price">Asking price (USD)</label><input id="p-price" type="number" value="1650000"></div><div class="field"><label for="p-port">Location</label><select id="p-port">${ports}</select></div></div><div class="small muted">MMSI and live position are pulled from AIS using the IMO number.</div>`,
+    charter: `<div class="fgrid"><div class="field"><label for="p-vname">Vessel name</label><input id="p-vname" value="Sri Pantai 7"></div><div class="field"><label for="p-vt">Type</label><select id="p-vt">${vt}</select></div><div class="field"><label for="p-ct">Charter type</label><select id="p-ct"><option>Time charter</option><option>Voyage charter</option><option>Bareboat</option></select></div><div class="field"><label for="p-port">Open port</label><select id="p-port">${ports}</select></div><div class="field"><label for="p-open">Open from</label><input id="p-open" type="date" value="${new Date(NOW + 7 * DAY).toISOString().slice(0, 10)}"></div><div class="field"><label for="p-rate">Rate (USD per day)</label><input id="p-rate" type="number" value="3800"></div></div>`,
+    req: `<div class="fgrid"><div class="field"><label for="p-rvt">Vessel wanted</label><select id="p-rvt">${Object.values(VTYPES).map(x => `<option>${x.n}</option>`).join('')}</select></div><div class="field"><label for="p-rsz">Size</label><input id="p-rsz" value="300 ft, tug 3,000+ BHP"></div><div class="field"><label for="p-cargo">Cargo or job</label><input id="p-cargo" value="Sand, 8,000 t per trip"></div><div class="field"><label for="p-load">Load port</label><select id="p-load">${ports}</select></div><div class="field"><label for="p-disch">Discharge port</label><select id="p-disch">${ports}</select></div><div class="field"><label for="p-lay">Laycan from</label><input id="p-lay" type="date" value="${new Date(NOW + 10 * DAY).toISOString().slice(0, 10)}"></div><div class="field"><label for="p-per">Period</label><input id="p-per" value="3 months"></div></div>`,
+    space: `<div class="fgrid"><div class="field"><label for="p-pol">Load port</label><select id="p-pol">${['SGSIN','MYPKG','MYTPP','MYPEN','MYPGU'].map(p => `<option value="${p}">${locName(p)}</option>`).join('')}</select></div><div class="field"><label for="p-pod">Discharge port</label><select id="p-pod">${['CNSHA','NLRTM','AEJEA','AUSYD','HKHKG','INNSA','JPTYO'].map(p => `<option value="${p}">${locName(p)}</option>`).join('')}</select></div><div class="field"><label for="p-ctype">Container</label><select id="p-ctype"><option>40HC</option><option>20GP</option><option>40RF</option></select></div><div class="field"><label for="p-slots">Slots</label><input id="p-slots" type="number" value="20"></div><div class="field"><label for="p-box">Price per box (USD)</label><input id="p-box" type="number" value="2150"></div><div class="field"><label for="p-etd">ETD</label><input id="p-etd" type="date" value="${new Date(NOW + 12 * DAY).toISOString().slice(0, 10)}"></div></div>`
+  };
+  return `<div class="small muted">Posting as ${esc(co(r.co).name)}</div>
+  ${allowed.length > 1 ? `<div class="seg">${allowed.map(a => `<button class="${a === t ? 'on' : ''}" data-act="postType" data-k="${a}">${sectionName(a)}</button>`).join('')}</div>` : ''}
+  <form class="card stack" data-form="post" data-k="${t}">${forms[t]}
+    <label class="opt" for="p-feat"><input type="checkbox" id="p-feat"><span class="stack" style="gap:0"><b class="small">Feature this listing for 7 days</b><span class="xs muted">Top of search and home page. SGD 49, or 1 plan credit.</span></span></label>
+    <div class="xs muted">Live for ${LIFE[t]} days. We remind you on WhatsApp 3 days before it expires; one tap refreshes it and updates the "last verified" date.</div>
+    <button class="btn primary">Publish listing</button>
+  </form>`;
+};
+
+/* pricing */
+V.pricing = () => `<h1>Free to list. Pay to stand out.</h1>
+  <div class="grid">${[['Free','SGD 0','For occasional sellers and charterers',['3 live listings','Verified badge','Enquiries and WhatsApp alerts','Escrow on any deal']],['Pro','SGD 149 / month','For brokers, forwarders and NVOCCs',['30 live listings','4 featured credits a month','RFQ matching','Response-time badge','Market data charts']],['Business','SGD 399 / month','For larger teams',['Unlimited listings','12 featured credits a month','5 team seats','Priority RFQ matching','Market data exports and API']]].map(([n, p, s, f], i) => `<div class="card stack" style="${i === 1 ? 'border-color:var(--accent);border-width:2px' : ''}"><div class="row between"><h2>${n}</h2>${i === 1 ? '<span class="pill feat">Most popular</span>' : ''}</div><div class="price num">${p}</div><div class="small muted">${s}</div><ul class="small" style="margin:0;padding-left:18px">${f.map(x => `<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>
+  <div class="card stack"><h3>Featured listings</h3><div class="small">SGD 49 for 7 days, SGD 149 for 30 days. Shown first in search and on the home page.</div><h3>SeaHub Secure commission</h3><div class="small">Charged only on deals paid through escrow: 1% on freight and container space, 0.5% on vessel sales and charters, capped at USD 25,000 per deal.</div></div>`;
+
+/* admin */
+V.admin = () => {
+  const tab = S.adminTab;
+  const pend = C.filter(c => c.status === 'pending');
+  const gmv = deals.reduce((s, d) => s + (d.cur === 'USD' ? d.amount : d.amount * 0.74), 0);
+  const comm = deals.filter(d => d.escrow).reduce((s, d) => s + (d.cur === 'USD' ? d.amount : d.amount * 0.74) * (d.section === 'sale' ? 0.005 : 0.01), 0);
+  const subs = C.filter(c => c.plan !== 'Free'); const mrr = subs.reduce((s, c) => s + (c.plan === 'Pro' ? 149 : 399), 0);
+  const REG = {co24: {src:'SSM e-Info', res:'Active, incorporated 2019, 2 directors', match:'Name and address match', lic:[['Freight forwarder licence','Uploaded, readable'],['Customs agent permit','Missing']]}, co25: {src:'ACRA', res:'Live company, incorporated 2016', match:'Address differs from form', lic:[['Vessel registry certificate','Expired 3 Mar 2026']]}, co26: {src:'SSM e-Info', res:'Active, Labuan company', match:'Name matches', lic:[['Vessel registry certificates (2)','Uploaded'],['Labuan FSA licence','Uploaded']]}};
+  return `<button class="card row between" data-act="roleSheet" style="border:0;cursor:pointer;text-align:left;flex-wrap:nowrap"><span><span class="xs muted">Prototype role</span><br><b>Admin · SeaHub Ops</b></span><span class="btn sm">Switch</span></button>
+  <div class="kpis"><div class="kpi"><div class="v num">${short(gmv, 'USD')}</div><div class="l">Deal value, sample</div></div><div class="kpi"><div class="v num">${money(comm)}</div><div class="l">Escrow commission</div></div><div class="kpi"><div class="v num">SGD ${nf0.format(mrr)}</div><div class="l">Subscriptions / month</div></div><div class="kpi"><div class="v num">${pend.length}</div><div class="l">Awaiting verification</div></div></div>
+  <div class="seg">${[['verify','Verification'],['escrow','Escrow'],['listings','Listings']].map(([k, n]) => `<button class="${tab === k ? 'on' : ''}" data-act="adminTab" data-k="${k}">${n}</button>`).join('')}</div>
+  ${tab === 'verify' ? (pend.length ? pend.map(c => { const g = REG[c.id]; return `<div class="card stack"><div class="row">${avatar(c)}<div style="flex:1;min-width:0"><b>${esc(c.name)}</b><div class="xs muted">${c.regType} ${esc(c.regNo)} · ${c.roles.join(', ')}</div></div></div>
+    <div class="specs"><div><span>Registry</span><span>${g.src}</span></div><div><span>Result</span><span>${g.res}</span></div><div><span>Match</span><span>${g.match}</span></div></div>
+    ${g.lic.map(x => `<div class="row between small"><span>${x[0]}</span><span class="pill ${/Missing|Expired/.test(x[1]) ? 'bad' : 'good'}">${x[1]}</span></div>`).join('')}
+    <div class="row"><button class="btn primary sm" data-act="approve" data-c="${c.id}">Approve</button><button class="btn sm" data-act="askDocs" data-c="${c.id}">Ask for documents</button><button class="btn sm" data-act="reject" data-c="${c.id}">Reject</button></div></div>`; }).join('') : '<div class="empty">Queue is clear.</div>') : ''}
+  ${tab === 'escrow' ? `<div class="stack">${deals.map(d => `<div class="card row link" data-href="#deal-${d.id}" style="flex-wrap:nowrap"><div style="flex:1;min-width:0"><b class="small">${esc(L(d.listingId).title)}</b><div class="xs muted">${esc(co(d.buyer).name)} → ${esc(co(d.seller).name)}</div></div><div class="qprice"><b class="num small">${money(d.amount * d.escrowPct / 100, d.cur)}</b><div><span class="pill ${d.dispute ? 'bad' : d.stage >= 4 ? 'good' : d.stage >= 1 ? 'sea' : ''}">${d.dispute ? 'Dispute' : d.stage >= 4 ? 'Released' : d.stage >= 1 ? 'Held' : 'Unfunded'}</span></div></div></div>`).join('')}</div>` : ''}
+  ${tab === 'listings' ? `<div class="card" style="padding:0"><div class="tablewrap"><table class="data"><thead><tr><th>Section</th><th>Live</th><th>Expiring in 3 days</th><th>Expired</th><th>Featured</th></tr></thead><tbody>${['freight','sale','charter','req','space'].map(s => { const ls = listings.filter(l => l.section === s); return `<tr><td>${sectionName(s)}</td><td class="num">${ls.filter(live).length}</td><td class="num">${ls.filter(l => live(l) && l.expiresAt - NOW < 3 * DAY).length}</td><td class="num">${ls.filter(l => !live(l)).length}</td><td class="num">${ls.filter(l => l.featured).length}</td></tr>`; }).join('')}</tbody></table></div></div>` : ''}`;
+};
+V.notfound = () => `<div class="empty">That page is not in this prototype. <a href="#home">Go home</a></div>`;
+
+const aiOut = k => { const b = marketBand(k, 1); const lane = LANES.find(l => laneKey(l) === k); return `<div class="card" style="background:var(--teal-soft)"><div class="xs muted">Typical all-in, 1 × 40HC</div><div class="price num">${money(b.low, lane[4])} – ${money(b.high, lane[4])}</div><div class="xs muted">Median ${money(b.mid, lane[4])} · ${rateHist[k][11].n} data points this month</div></div>`; };
+const searchResults = q => {
+  const t = q.toLowerCase().trim(); if (!t) return '';
+  const hit = l => { const d = detail(l); const extra = l.section === 'sale' || l.section === 'charter' ? [vessel(d.vesselId).name, VTYPES[vessel(d.vesselId).type].n, locName(vessel(d.vesselId).port)] : l.section === 'space' ? [locName(D.sailings.find(x => x.id === d.sailingId).pol), locName(D.sailings.find(x => x.id === d.sailingId).pod)] : []; return [l.title, co(l.companyId).name, ...extra].join(' ').toLowerCase().includes(t); };
+  const rs = listings.filter(l => live(l) && hit(l)).slice(0, 20);
+  const href = l => l.section === 'sale' ? `#vessel-${l.id}` : l.section === 'charter' ? `#ch-${l.id}` : l.section === 'space' ? `#slot-${l.id}` : l.section === 'req' ? '#charter' : '';
+  return `<div class="card" style="padding:4px 14px">${rs.length ? rs.map(l => `<div class="thread-row" style="grid-template-columns:1fr auto" ${l.section === 'freight' ? `data-act="openLane" data-lane="${detail(l).lane}"` : `data-href="${href(l)}"`}><div style="min-width:0"><b class="small">${esc(l.title)}</b><div class="xs muted">${sectionName(l.section)} · ${esc(co(l.companyId).name)}</div></div><span class="muted">›</span></div>`).join('') : '<div class="empty">No matches.</div>'}</div>`;
+};
+V.deals = () => {
+  if (S.role === 'admin') { S.adminTab = 'escrow'; return V.admin(); }
+  const myD = deals.filter(d => d.buyer === myCo() || d.seller === myCo());
+  const open = myD.filter(d => d.stage < 5), done = myD.filter(d => d.stage >= 5);
+  return `<div class="card row" style="background:var(--navy);color:#fff;flex-wrap:nowrap"><span style="color:var(--shallows)">${IC.shield}</span><div class="small" style="flex:1">Deposits and charter hire are held by a licensed escrow partner until both sides confirm.</div></div>
+  <section class="stack"><h2>In progress (${open.length})</h2>${open.length ? open.map(dealRow).join('') : '<div class="empty">Nothing in progress.</div>'}</section>
+  <section class="stack"><h2>Completed (${done.length})</h2>${done.length ? done.map(dealRow).join('') : '<div class="empty">No completed deals yet.</div>'}</section>`;
+};
+/* ---------- router ---------- */
+const route = () => {
+  const h = (location.hash || '#home').slice(1) || 'home';
+  const m = h.match(/^(vessel|ch|slot|thread|deal|company)-(.+)$/);
+  clearInterval(aisTimer);
+  let html;
+  if (m) html = V[m[1]](m[2]); else html = (V[h] || V.notfound)();
+  $('#app').innerHTML = html;
+  renderShell(h);
+  $('#app').className = h === 'home' ? 'home' : '';
+  $('#scroller').classList.toggle('locked', h === 'home');
+  const pr = document.getElementById('promo'); if (pr) pr.addEventListener('scroll', promoDots);
+  fitHome(); if (document.fonts) document.fonts.ready.then(fitHome);
+  if (!route.keepScroll) $('#scroller').scrollTop = 0;
+  route.keepScroll = false;
+  const chat = document.getElementById('chat'); if (chat) chat.lastElementChild?.scrollIntoView({block: 'nearest'});
+};
+const rerender = () => { route.keepScroll = true; const y = $('#scroller').scrollTop; route(); $('#scroller').scrollTop = y; };
+const fitHome = () => {
+  const m = $('#app'); if (!m.classList.contains('home')) return;
+  const sc = $('#scroller'); const fits = () => sc.scrollHeight <= sc.clientHeight + 1;
+  m.classList.remove('c1', 'c2', 'cp'); const pr = document.getElementById('promo-wrap'); if (pr) pr.hidden = false;
+  if (fits()) return; m.classList.add('c1'); if (fits()) return;
+  m.classList.add('c2');
+};
+window.addEventListener('resize', () => fitHome());
+const promoDots = e => { const el = e.target; const i = Math.round(el.scrollLeft / el.clientWidth); document.querySelectorAll('#promo-dots i').forEach((d, j) => d.classList.toggle('on', i === j)); };
+window.addEventListener('hashchange', route);
+
+/* ---------- actions ---------- */
+const go = h => { if (location.hash === h) route(); else location.hash = h; };
+const newThread = (listingId, body, channel) => {
+  const l = L(listingId); const mine = myCo();
+  let t = threads.find(x => x.listingId === listingId && x.buyer === mine);
+  if (!t) t = addThread(listingId, mine, l.companyId, []);
+  messages.push({threadId: t.id, from: mine, body, at: Date.now(), channel: channel || 'web'});
+  setTimeout(() => { messages.push({threadId: t.id, from: l.companyId, body: pick(['Thanks for your message. Yes, available. When would suit you to discuss?','Received, sending details shortly.','Noted. We can confirm within the hour.']), at: Date.now(), channel: 'whatsapp'}); t.unreadFor = mine; if (location.hash === `#thread-${t.id}`) rerender(); else { renderShell((location.hash || '#home').slice(1)); toast(`${co(l.companyId).name.split(' ')[0]} replied on WhatsApp`); } }, 2500);
+  return t;
+};
+const needCo = () => { if (S.role === 'admin') { toast('Switch to a user role to do this'); return false; } return true; };
+const A = {
+  goBack: () => { if (history.length > 1) history.back(); else go('#home'); },
+  goSearch: () => go('#search'),
+  cfReqs: (d, el, e) => { S.cf.tab = 'reqs'; go('#charter'); },
+  roleSheet: () => openSheet(`<h2>View the app as</h2><div class="small muted">Prototype only. Each role shows a different company and dashboard.</div><div class="rolelist">${ROLES.map(r => `<button class="${r.k === S.role ? 'on' : ''}" data-act="setRole" data-k="${r.k}"><span><b>${r.label}</b><small>${esc(r.user)}${r.co ? ' · ' + esc(co(r.co).name) : ''}</small></span>${r.k === S.role ? '<span class="pill sea">Current</span>' : ''}</button>`).join('')}</div>`),
+  setRole: d => { S.role = d.k; saveRole(); closeSheet(); toast(`Viewing as ${me().label}`); rerender(); },
+  curSheet: () => openSheet(`<h2>Currency</h2><div class="rolelist">${[['SGD','Singapore dollar'],['MYR','Malaysian ringgit'],['USD','US dollar']].map(([c, n], i) => `<button class="${i ? '' : 'on'}" data-act="close"><span><b>${c}</b><small>${n}</small></span></button>`).join('')}</div><div class="xs muted">Prototype: prices show in each listing's own currency.</div>`),
+  aiSheet: () => { const opts = LANES.filter(l => l[0] === 'FCL').map(l => `<option value="${laneKey(l)}">${locName(l[1])} → ${locName(l[2])}</option>`).join(''); openSheet(`<h2>AI quote estimate</h2><div class="small muted">Instant price band from recent quotes and bookings.</div><div class="field"><label for="ai-lane">Route, 40HC</label><select id="ai-lane" data-ch="aiLane">${opts}</select></div><div id="ai-out">${aiOut('FCL:SGSIN-CNSHA')}</div><button class="btn primary block" data-act="aiGo">See live quotes</button>`); const sel = $('#ai-lane'); sel.value = 'FCL:SGSIN-CNSHA'; },
+  aiGo: () => { const k = $('#ai-lane').value; closeSheet(); A.openLane({lane: k}); },
+  homeTab: d => { S.homeTab = d.k; rerender(); },
+  fqMode: d => { S.fq.mode = d.k; S.fq.qty = {FCL:2, LCL:5, AIR:500, TRUCK:1}[d.k]; fixFq(); rerender(); },
+  goFreight: () => go('#freight'),
+  fqSort: d => { S.fq.sort = d.k; rerender(); },
+  openLane: d => { const [mode, rest] = d.lane.split(':'); const [o, de] = rest.split('-'); Object.assign(S.fq, {mode, o, d: de, qty: {FCL:2, LCL:5, AIR:500, TRUCK:1}[mode]}); go('#freight'); },
+  goMarket: d => { S.mk.lane = d.lane; go('#market'); if (location.hash === '#market') rerender(); },
+  homeVessels: () => { S.vf.type = $('#hv-type').value; S.vf.max = $('#hv-max').value; go('#vessels'); },
+  homeCharter: () => { S.cf.type = $('#hc-type').value; S.cf.region = $('#hc-reg').value; S.cf.tab = 'tonnage'; go('#charter'); },
+  homeSpace: () => { S.sf.pol = $('#hs-pol').value; S.sf.ctype = $('#hs-ct').value; go('#space'); },
+  vfType: d => { S.vf.type = d.k; rerender(); },
+  cfTab: d => { S.cf.tab = d.k; rerender(); },
+  cfType: d => { S.cf.type = d.k; rerender(); },
+  mkType: d => { S.mk.vtype = d.k; rerender(); },
+  adminTab: d => { S.adminTab = d.k; rerender(); },
+  postType: d => { S.postType = d.k; rerender(); },
+  postReq: (d, el, e) => { e && e.preventDefault(); if (S.role !== 'charterer') { S.role = 'charterer'; saveRole(); toast('Switched to Charterer to post a requirement'); } S.postType = 'req'; go('#post'); },
+  star: d => { document.querySelectorAll('#rv-stars .chip').forEach(c => c.classList.toggle('on', +c.dataset.n === +d.n)); document.getElementById('rv-stars').dataset.v = d.n; },
+  enquire: d => { if (!needCo()) return; const l = L(d.l); if (l.companyId === myCo()) { toast('This is your own listing'); return; }
+    openSheet(`<h2>Message ${esc(co(l.companyId).name)}</h2><div class="small muted">${esc(l.title)}</div><form class="stack" data-form="enq" data-l="${l.id}"><div class="field"><label for="enq-text">Message</label><textarea id="enq-text">Hi, is this still available? Please share more details.</textarea></div><label class="opt on" for="enq-wa"><input type="checkbox" id="enq-wa" checked><span class="small">Also get replies on WhatsApp (+65 9••• ••21)</span></label><button class="btn primary">Send</button><button type="button" class="btn" data-act="close">Cancel</button></form>`); },
+  close: () => closeSheet(),
+  bookFreight: d => { if (!needCo()) return; if (!['shipper','charterer'].includes(S.role)) { S.role = 'shipper'; saveRole(); toast('Switched to Shipper to book'); }
+    const l = L(d.l); const x = detail(l); const qty = Math.max(1, +S.fq.qty || 1); const total = allIn(l.id, qty);
+    openSheet(`<h2>Book with ${esc(co(l.companyId).name)}</h2><div class="small muted">${MODES[x.mode]} · ${locName(x.o)} → ${locName(x.d)} · ${qty} ${UNIT[x.mode].replace('per ', '× ')}</div>
+    <form class="stack" data-form="book" data-l="${l.id}" data-qty="${qty}">
+      <div class="fgrid"><div class="field"><label for="bk-date">Cargo ready</label><input id="bk-date" type="date" value="${new Date(NOW + 8 * DAY).toISOString().slice(0, 10)}"></div><div class="field"><label for="bk-cargo">Commodity</label><input id="bk-cargo" value="Electronic components, palletised"></div></div>
+      <label class="opt on" data-act="payopt"><input type="radio" name="pay" value="escrow" checked><span class="stack" style="gap:0"><b class="small">${IC.shield} SeaHub Secure: 30% deposit held in escrow</b><span class="xs muted">${money(total * .3, x.cur)} now, released when cargo is delivered. 1% fee paid by forwarder.</span></span></label>
+      <label class="opt" data-act="payopt"><input type="radio" name="pay" value="direct"><span class="stack" style="gap:0"><b class="small">Pay forwarder directly</b><span class="xs muted">On their invoice terms. No SeaHub fee.</span></span></label>
+      <div class="row between"><span class="small muted">All-in total</span><span class="price num">${money(total, x.cur)}</span></div>
+      <button class="btn primary">Confirm booking</button></form>`); },
+  payopt: (d, el) => { el.closest('form').querySelectorAll('.opt').forEach(o => o.classList.toggle('on', o === el)); },
+  offer: d => { if (!needCo()) return; const l = L(d.l); if (l.companyId === myCo()) { toast('This is your own listing'); return; } const s = detail(l);
+    openSheet(`<h2>Make an offer</h2><div class="small muted">${esc(vessel(s.vesselId).name)} · asking ${money(s.asking)}</div><form class="stack" data-form="offer" data-l="${l.id}"><div class="field"><label for="of-amt">Your offer (USD)</label><input id="of-amt" type="number" value="${Math.round(s.asking * 0.93 / 5000) * 5000}"></div><div class="field"><label for="of-terms">Terms</label><textarea id="of-terms">Subject to inspection and class records. 10% deposit within 3 banking days of MOA, balance on delivery.</textarea></div><label class="opt on"><input type="checkbox" checked><span class="small">${IC.shield} Hold the 10% deposit in SeaHub Secure</span></label><button class="btn primary">Send offer</button></form>`); },
+  fixCharter: d => { if (!needCo()) return; const l = L(d.l); if (l.companyId === myCo()) { toast('This is your own listing'); return; } const c = detail(l);
+    openSheet(`<h2>Propose fixture</h2><div class="small muted">${esc(vessel(c.vesselId).name)} · ${money(c.rate, c.cur)} per ${c.rateUnit}</div><form class="stack" data-form="fix" data-l="${l.id}"><div class="fgrid"><div class="field"><label for="fx-from">Delivery date</label><input id="fx-from" type="date" value="${new Date(Math.max(NOW, c.openFrom) + DAY).toISOString().slice(0, 10)}"></div><div class="field"><label for="fx-per">Period</label><select id="fx-per"><option value="1">1 ${c.rateUnit === 'month' ? 'month' : 'month (30 days)'}</option><option value="3">3 months</option><option value="6">6 months</option></select></div><div class="field"><label for="fx-rate">Rate (${c.cur} per ${c.rateUnit})</label><input id="fx-rate" type="number" value="${c.rate}"></div></div><label class="opt on"><input type="checkbox" checked><span class="small">${IC.shield} Pay first month's hire into SeaHub Secure</span></label><button class="btn primary">Send proposal</button></form>`); },
+  offerVessel: d => { const l = L(d.l); const r = detail(l); openSheet(`<h2>Offer a vessel</h2><div class="small muted">${esc(r.cargo)}</div><form class="stack" data-form="enq" data-l="${l.id}"><div class="field"><label for="enq-v">Your vessel</label><select id="enq-v">${D.charter.filter(c => L(c.listingId).companyId === myCo()).map(c => `<option>${esc(vessel(c.vesselId).name)}</option>`).join('') || '<option>Strait Hawk 12 (300 ft barge + tug)</option>'}</select></div><div class="field"><label for="enq-text">Message</label><textarea id="enq-text">We can offer this vessel, open ${dfmt(r.laycan)}. Rate on request.</textarea></div><button class="btn primary">Send offer</button></form>`); },
+  bookSpace: d => { if (!needCo()) return; const l = L(d.l); const s = detail(l); if (l.companyId === myCo()) { toast('This is your own listing'); return; }
+    openSheet(`<h2>Book ${s.ctype} slots</h2><div class="small muted">${money(s.price)} per box · ${s.left} left</div><form class="stack" data-form="space" data-l="${l.id}"><div class="row between"><span class="small">Boxes</span><div class="stepper"><button type="button" data-act="step" data-dir="-1">−</button><span id="sp-n" data-max="${s.left}">${Math.min(2, s.left)}</span><button type="button" data-act="step" data-dir="1">+</button></div></div><div class="row between"><span class="small muted">Total</span><span class="price num" id="sp-tot" data-p="${s.price}">${money(s.price * Math.min(2, s.left))}</span></div><label class="opt on"><input type="checkbox" checked><span class="small">${IC.shield} Hold payment in SeaHub Secure until B/L is issued</span></label><button class="btn primary">Book now</button></form>`); },
+  step: (d) => { const n = $('#sp-n'); const v = Math.max(1, Math.min(+n.dataset.max, +n.textContent + +d.dir)); n.textContent = v; $('#sp-tot').textContent = money(v * +$('#sp-tot').dataset.p); },
+  rfq: () => { if (!needCo()) return; fixFq(); const f = S.fq; const n = D.freight.filter(x => x.mode === f.mode).map(x => L(x.listingId).companyId).filter((v, i, a) => a.indexOf(v) === i).length;
+    openSheet(`<h2>Request quotes</h2><div class="small muted">Sent to ${Math.min(10, n)} verified forwarders that cover ${MODES[f.mode].toLowerCase()}.</div><form class="stack" data-form="rfq"><div class="fgrid"><div class="field"><label for="rq-o">From</label><input id="rq-o" value="${esc(locName(f.o))}"></div><div class="field"><label for="rq-d">To</label><input id="rq-d" value="${esc(locName(f.d))}"></div><div class="field"><label for="rq-c">Cargo</label><input id="rq-c" value="Furniture, 18 t, 2 × 40HC"></div><div class="field"><label for="rq-r">Ready date</label><input id="rq-r" type="date" value="${new Date(NOW + 10 * DAY).toISOString().slice(0, 10)}"></div></div><button class="btn primary">Send request</button></form>`); },
+  advance: d => { const x = deals.find(y => y.id === d.d); x.stage++; x.events.push({stage: x.stage, at: Date.now()}); if (x.stage >= 1) x.escrow = true; toast(STAGES[x.section][x.stage]); rerender(); },
+  dispute: d => { const x = deals.find(y => y.id === d.d); x.dispute = true; toast('Escrow on hold. An admin will contact both sides within 1 business day.'); rerender(); },
+  refresh: d => { const l = L(d.l); l.lastVerified = Date.now(); l.expiresAt = Date.now() + LIFE[l.section] * DAY; l.status = 'live'; toast('Refreshed. Last verified: today.'); rerender(); },
+  boost: d => { const l = L(d.l); l.featured = true; toast('Featured for 7 days (1 plan credit used)'); rerender(); },
+  newAlert: () => openSheet(`<h2>New WhatsApp alert</h2><form class="stack" data-form="alert"><div class="field"><label for="al-s">Section</label><select id="al-s"><option>Freight quotes</option><option>Vessels for sale</option><option>Charter tonnage</option><option>Container space</option></select></div><div class="field"><label for="al-q">What to watch</label><input id="al-q" value="Singapore → Shanghai below USD 900 all-in"></div><div class="field"><label for="al-f">How often</label><select id="al-f"><option>Instant</option><option>Daily summary</option><option>Weekly</option></select></div><div class="wa-bubble"><b>Preview</b><br>SeaHub: 3 new quotes for Singapore → Shanghai under USD 900. Reply 1 to view, 2 to book the cheapest.</div><button class="btn primary">Save alert</button></form>`),
+  approve: d => { co(d.c).status = 'verified'; co(d.c).rating = 0; toast('Approved. Verified badge is live and the company can publish.'); rerender(); },
+  reject: d => { C.splice(C.findIndex(c => c.id === d.c), 1); toast('Rejected. The applicant was told why by email.'); rerender(); },
+  askDocs: d => toast('Request sent by email and WhatsApp'),
+  quick: d => { messages.push({threadId: d.t, from: myCo(), body: d.q, at: Date.now(), channel: 'web'}); rerender(); const t = threads.find(x => x.id === d.t); setTimeout(() => { const other = t.buyer === myCo() ? t.seller : t.buyer; messages.push({threadId: t.id, from: other, body: pick(['Noted, thanks.','OK, will revert shortly.','Sure, sending now.']), at: Date.now(), channel: 'whatsapp'}); if (location.hash === `#thread-${t.id}`) rerender(); }, 2000); }
+};
+const saveRole = () => { try { localStorage.setItem('seahub-role', S.role); } catch (e) {} };
+const F = {
+  enq: (form) => { const t = newThread(form.dataset.l, $('#enq-text').value.trim() || 'Hi, interested.', $('#enq-wa')?.checked ? 'web' : 'web'); closeSheet(); toast('Sent. Replies arrive here and on WhatsApp.'); go(`#thread-${t.id}`); },
+  book: (form) => { const l = L(form.dataset.l); const x = detail(l); const qty = +form.dataset.qty; const esc_ = form.querySelector('input[name=pay]:checked').value === 'escrow';
+    const dl = addDeal('freight', l.id, myCo(), l.companyId, allIn(l.id, qty), x.cur, 0, {qty, createdAt: Date.now(), events: []}); dl.events = [{stage: 0, at: Date.now()}]; dl.escrow = esc_; if (!esc_) dl.escrowPct = 0;
+    newThread(l.id, `Booking ${qty} × ${UNIT[x.mode].replace('per ', '')} confirmed on SeaHub. Cargo ready ${$('#bk-date').value}.`);
+    closeSheet(); toast('Booked. The forwarder has been notified on WhatsApp.'); go(`#deal-${dl.id}`); },
+  offer: (form) => { const l = L(form.dataset.l); const amt = +$('#of-amt').value; const t = newThread(l.id, `Offer: ${money(amt)}. ${$('#of-terms').value}`); closeSheet(); toast('Offer sent'); setTimeout(() => {}, 0); go(`#thread-${t.id}`); },
+  fix: (form) => { const l = L(form.dataset.l); const c = detail(l); const months = +$('#fx-per').value; const rate = +$('#fx-rate').value; const amt = rate * (c.rateUnit === 'day' ? 30 : 1);
+    const dl = addDeal('charter', l.id, myCo(), l.companyId, amt * months, c.cur, 0, {createdAt: Date.now()}); dl.events = [{stage: 0, at: Date.now()}]; dl.escrowPct = Math.round(100 / months);
+    newThread(l.id, `Fixture proposal: delivery ${$('#fx-from').value}, ${months} month(s) at ${money(rate, c.cur)} per ${c.rateUnit}.`); closeSheet(); toast('Fixture proposed. Recap generated.'); go(`#deal-${dl.id}`); },
+  space: (form) => { const l = L(form.dataset.l); const s = detail(l); const n = +$('#sp-n').textContent; s.left -= n;
+    const dl = addDeal('space', l.id, myCo(), l.companyId, s.price * n, 'USD', 0, {qty: n, createdAt: Date.now()}); dl.events = [{stage: 0, at: Date.now()}]; closeSheet(); toast(`${n} slots booked. ${s.left} left on this sailing.`); go(`#deal-${dl.id}`); },
+  rfq: () => { closeSheet(); toast('Request sent to forwarders. First replies usually within 1 hour.'); },
+  alert: () => { closeSheet(); toast('Alert saved. You will get it on WhatsApp.'); },
+  review: (form) => { const d = deals.find(x => x.id === form.dataset.d); const n = +(document.getElementById('rv-stars').dataset.v || 5); reviews.push({reviewee: d.buyer === myCo() ? d.seller : d.buyer, reviewer: myCo(), rating: n, text: $('#rv-text').value, at: Date.now()}); d.reviewed = true; toast('Review posted'); rerender(); },
+  send: (form) => { const i = $('#msg-in'); const v = i.value.trim(); if (!v) return; A.quick({t: form.dataset.t, q: v}); },
+  post: (form) => { const k = form.dataset.k; const feat = $('#p-feat').checked; let l;
+    if (k === 'sale' || k === 'charter') { const type = $('#p-vt').value; const v = mkVessel(type); v.name = $('#p-vname').value; if ($('#p-yr')) v.year = +$('#p-yr').value; if ($('#p-sz')) v.size = +$('#p-sz').value; v.port = $('#p-port').value; v.lat = LOC[v.port].lat; v.lon = LOC[v.port].lon;
+      if (k === 'sale') { l = addListing('sale', myCo(), `${v.year} ${VTYPES[type].n} ${nf0.format(v.size)} ${VTYPES[type].sizeU}`); D.sale.push({listingId: l.id, vesselId: v.id, asking: +$('#p-price').value, cur: 'USD', delivery: 'As is, where is', survey: 'To be confirmed', desc: 'New listing.'}); }
+      else { l = addListing('charter', myCo(), `${VTYPES[type].n}, open ${locName(v.port)}`); D.charter.push({listingId: l.id, vesselId: v.id, ctype: $('#p-ct').value, openPort: v.port, openFrom: Date.parse($('#p-open').value) || NOW, minPeriod: '1 month', rate: +$('#p-rate').value, rateUnit: 'day', cur: 'USD', area: 'SG and MY waters'}); } }
+    if (k === 'req') { l = addListing('req', myCo(), `${$('#p-rvt').value} wanted: ${$('#p-cargo').value}`); D.reqs.unshift({listingId: l.id, vtype: $('#p-rvt').value, size: $('#p-rsz').value, cargo: $('#p-cargo').value, load: $('#p-load').value, disch: $('#p-disch').value, laycan: Date.parse($('#p-lay').value) || NOW, period: $('#p-per').value}); }
+    if (k === 'space') { const etd = Date.parse($('#p-etd').value) || NOW + 10 * DAY; const sail = {id: nid('S'), vessel: 'MV Straits Voyager', voyage: '512W', pol: $('#p-pol').value, pod: $('#p-pod').value, etd, eta: etd + 14 * DAY, service: 'Carrier A'}; D.sailings.push(sail); l = addListing('space', myCo(), `${$('#p-ctype').value} slots ${locName(sail.pol)} to ${locName(sail.pod)}`); const n = +$('#p-slots').value; D.space.push({listingId: l.id, sailingId: sail.id, ctype: $('#p-ctype').value, total: n, left: n, price: +$('#p-box').value, cur: 'USD', cutoff: etd - 3 * DAY, incl: 'Ocean freight + BAF', soc: false}); }
+    if (k === 'freight') { const lane = LANES.find(x => laneKey(x) === $('#p-lane').value); l = addListing('freight', myCo(), `${MODES[lane[0]]} ${locName(lane[1])} to ${locName(lane[2])}`); D.freight.push({listingId: l.id, mode: lane[0], o: lane[1], d: lane[2], cur: 'USD', transit: +$('#p-td').value, validTo: NOW + 14 * DAY, lane: laneKey(lane)}); [['BAS','#p-bas','per container'],['THO','#p-tho','per container'],['THD','#p-thd','per container'],['DOC','#p-doc','per B/L'],['BAF','#p-baf','per container']].forEach(([c, s, b]) => D.charges.push({rateId: l.id, code: c, amount: +$(s).value, basis: b})); }
+    l.lastVerified = Date.now(); l.publishedAt = Date.now(); l.expiresAt = Date.now() + LIFE[k] * DAY; l.featured = feat; l.views = 0;
+    toast(`Published. Live for ${LIFE[k]} days.`);
+    go(k === 'sale' ? `#vessel-${l.id}` : k === 'charter' ? `#ch-${l.id}` : k === 'space' ? `#slot-${l.id}` : k === 'req' ? '#charter' : '#account');
+    if (k === 'req') { S.cf.tab = 'reqs'; rerender(); } }
+};
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-act]');
+  if (a) { const fn = A[a.dataset.act]; if (fn) { if (a.tagName === 'A' || a.dataset.act === 'payopt') {} ; if (a.tagName === 'A') e.preventDefault(); fn(a.dataset, a, e); e.stopPropagation(); return; } }
+  const h = e.target.closest('[data-href]');
+  if (h && !e.target.closest('a,button,select,input,summary')) go(h.dataset.href);
+});
+document.addEventListener('change', e => {
+  const el = e.target; const k = el.dataset.ch; if (!k) return;
+  const m = {fqO: () => { S.fq.o = el.value; fixFq(); }, fqD: () => S.fq.d = el.value, fqQ: () => S.fq.qty = Math.max(1, +el.value || 1), vfMax: () => S.vf.max = el.value, vfReg: () => S.vf.region = el.value, vfSort: () => S.vf.sort = el.value, cfReg: () => S.cf.region = el.value, sfPol: () => S.sf.pol = el.value, sfCt: () => S.sf.ctype = el.value, mkLane: () => S.mk.lane = el.value};
+  if (k === 'aiLane') { $('#ai-out').innerHTML = aiOut(el.value); return; }
+  if (k === 'qSearch') { S.q = el.value; rerender(); return; }
+  if (m[k]) { m[k](); rerender(); }
+});
+document.addEventListener('submit', e => { const f = e.target.closest('[data-form]'); if (!f) return; e.preventDefault(); F[f.dataset.form] && F[f.dataset.form](f); });
+
+$('#sheet').addEventListener('click', e => { if (e.target.id === 'sheet') closeSheet(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#sheet').hidden) closeSheet(); });
+route();
+})();
+</script>
+<script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{}));}</script>
+</body></html>

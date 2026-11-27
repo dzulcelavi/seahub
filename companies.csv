@@ -1,0 +1,48 @@
+name,category,port,zone,website,services,location_confidence,source,status
+Malaysia Marine and Heavy Engineering (MMHE),yard,johor,Pasir Gudang,mmhe.com.my,"Dry docking; Ship repair and conversion; Offshore fabrication",High,https://en.wikipedia.org/wiki/Malaysia_Marine_and_Heavy_Engineering,Unclaimed
+Johor Port Berhad,port,johor,Pasir Gudang,johorport.com.my,"Port operator; Towage and berthing; Offshore inspection and repair centre",High,https://www.johorport.com.my/services/marine-services,Unclaimed
+Port of Tanjung Pelepas (PTP),port,johor,Tanjung Pelepas,ptp.com.my,"Container terminal; Transhipment; Free zone",High,Well-known port operator (verify),Unclaimed
+TLP Terminal Sdn Bhd (Tanjung Langsat Port),port,johor,Tanjung Langsat,tlpterminal.com.my,"Liquid bulk terminal; Oil and gas supply base; Port services",High,https://en.wikipedia.org/wiki/Tanjung_Langsat_Port,Unclaimed
+Pengerang Independent Terminals,port,johor,Pengerang,vopak.com,"Petroleum storage terminal; Deepwater jetties; Blending",High,https://www.vopak.com/terminals/pengerang-independent-terminals,Unclaimed
+Pengerang Terminals (Two) Sdn Bhd,port,johor,Pengerang,vopak.com,"Petroleum and chemical storage; Jetty services",High,https://www.vopak.com/terminals/pengerang-terminals-two,Unclaimed
+Dialog Group (Pengerang Deepwater Terminal),port,johor,Pengerang,dialogasia.com,"Tank terminals; Marine services; Engineering",High,https://www.offshore-technology.com/projects/pengerang-deepwater-terminal/,Unclaimed
+GAC Malaysia,agent,johor,Pasir Gudang,gac.com/malaysia,"Ship agency; Husbandry services; Launch services; Warehousing",Medium (Johor office location to confirm),https://www.gac.com/malaysia/shipping/ship-agency,Unclaimed
+Wilhelmsen Ships Service (Pasir Gudang),agent,johor,Pasir Gudang,wilhelmsen.com,"Ships agency; Marine products; Crew change support",High,https://www.wilhelmsen.com/contacts-locations/locations/asia/malaysia/sa-offices/pasir-gudang,Unclaimed
+Seatrium,yard,sg,Tuas,seatrium.com,"Ship repair and upgrades; Offshore rigs and platforms; Newbuilding",High,Well-known (Tuas Boulevard yard) (verify),Unclaimed
+ST Engineering Marine,yard,sg,Jurong,stengg.com,"Ship repair and conversion; Shipbuilding; Defence vessels",Medium (Benoi yard),https://www.stengg.com/en/defence/sea/ship-repair-conversion,Unclaimed
+PSA Marine,tug,sg,Keppel,psamarine.com,"Harbour towage; Pilotage; Marine services",Medium (office location approximate),Well-known (verify),Unclaimed
+PSA Singapore,port,sg,Pasir Panjang,singaporepsa.com,"Container terminals; Transhipment",High,Well-known (verify),Unclaimed
+Jurong Port,port,sg,Jurong,jp.com.sg,"Multipurpose port; Bulk and conventional cargo",High,Well-known (verify),Unclaimed
+GAC Singapore,agent,sg,Raffles Place,gac.com/singapore,"Ship agency; Husbandry; Logistics",Low (office location approximate),Well-known (verify),Unclaimed
+Ben Line Agencies,agent,sg,Raffles Place,benline.com,"Ship agency; Liner agency; Logistics",Low (office location approximate),Well-known (verify),Unclaimed
+Inchcape Shipping Services,agent,sg,Raffles Place,iss-shipping.com,"Port agency; Husbandry; Hub agency",Low (office location approximate),Well-known (verify),Unclaimed
+Wilhelmsen Ships Service (Singapore),agent,sg,Raffles Place,wilhelmsen.com,"Ships agency; Marine products; Ship supply",Low (office location approximate),Well-known (verify),Unclaimed
+Vitol Bunkers (S) Pte Ltd,bunker,sg,Raffles Place,vitol.com,"Marine fuel supply; VLSFO and MGO delivery",Low (office location approximate),MPA licensed bunker supplier list (verify current),Unclaimed
+Minerva Bunkering,bunker,sg,Raffles Place,minervabunkering.com,"Marine fuel supply; Bunker delivery",Low (office location approximate),https://marinelink.com/news/singapore-adds-minerva-bunkering-tfg-477770,Unclaimed
+TFG Marine,bunker,sg,Raffles Place,tfgmarine.com,"Marine fuel supply; Bunker procurement",Low (office location approximate),https://marinelink.com/news/singapore-adds-minerva-bunkering-tfg-477770,Unclaimed
+TotalEnergies Marine Fuels,bunker,sg,Raffles Place,totalenergies.com,"Marine fuels; LNG bunkering; Lubricants",Low (office location approximate),MPA licensed bunker supplier list (verify current),Unclaimed
+Clarksons (Singapore),broker,sg,Raffles Place,clarksons.com,"Shipbroking; Sale and purchase; Chartering; Research",Low (office location approximate),Well-known (verify),Unclaimed
+Braemar (Singapore),broker,sg,Raffles Place,braemar.com,"Shipbroking; Chartering; Sale and purchase",Low (office location approximate),Well-known (verify),Unclaimed
+SSY (Simpson Spence Young),broker,sg,Raffles Place,ssyonline.com,"Dry and tanker chartering; Sale and purchase",Low (office location approximate),Well-known (verify),Unclaimed
+Howe Robinson Partners,broker,sg,Raffles Place,howerobinson.com,"Container and dry bulk broking; Sale and purchase",Low (office location approximate),Well-known (verify),Unclaimed
+ABS (American Bureau of Shipping),survey,sg,Raffles Place,eagle.org,"Classification; Surveys; Offshore certification",Low (office location approximate),Well-known (verify),Unclaimed
+DNV,survey,sg,Raffles Place,dnv.com,"Classification; Surveys; Certification",Low (office location approximate),Well-known (verify),Unclaimed
+Lloyd's Register,survey,sg,Raffles Place,lr.org,"Classification; Surveys; Advisory",Low (office location approximate),Well-known (verify),Unclaimed
+Bureau Veritas Marine & Offshore,survey,sg,Raffles Place,marine-offshore.bureauveritas.com,"Classification; Surveys; Inspection",Low (office location approximate),Well-known (verify),Unclaimed
+ClassNK,survey,sg,Raffles Place,classnk.or.jp,"Classification; Surveys",Low (office location approximate),Well-known (verify),Unclaimed
+Anglo-Eastern Ship Management,crew,sg,Raffles Place,angloeastern.com,"Ship management; Crew management; Training",Low (office location approximate),Well-known (verify),Unclaimed
+Fleet Management,crew,sg,Raffles Place,fleetship.com,"Ship management; Crewing",Low (office location approximate),Well-known (verify),Unclaimed
+Synergy Marine Group,crew,sg,Raffles Place,synergyship.com,"Ship management; Crew management",Low (office location approximate),Well-known (verify),Unclaimed
+Bernhard Schulte Shipmanagement,crew,sg,Raffles Place,bs-shipmanagement.com,"Ship management; Crewing; Training",Low (office location approximate),Well-known (verify),Unclaimed
+Gard (Singapore),insure,sg,Raffles Place,gard.no,"P&I cover; Hull and machinery; Claims handling",Low (office location approximate),Well-known (verify),Unclaimed
+NorthStandard (Singapore),insure,sg,Raffles Place,north-standard.com,"P&I cover; Defence; Claims handling",Low (office location approximate),Well-known (verify),Unclaimed
+Skuld (Singapore),insure,sg,Raffles Place,skuld.com,"P&I cover; Hull and machinery",Low (office location approximate),Well-known (verify),Unclaimed
+Kuehne+Nagel Singapore,fwd,sg,Raffles Place,kuehne-nagel.com,"Sea freight; Air freight; Contract logistics",Low (office location approximate),Well-known (verify),Unclaimed
+DB Schenker Singapore,fwd,sg,Raffles Place,dbschenker.com,"Ocean freight; Air freight; Contract logistics",Low (office location approximate),Well-known (verify),Unclaimed
+DHL Global Forwarding Singapore,fwd,sg,Raffles Place,dhl.com,"Ocean freight; Air freight; Customs brokerage",Low (office location approximate),Well-known (verify),Unclaimed
+CWT,warehouse,sg,Pasir Panjang,cwtsg.com,"Warehousing; Container depot; Logistics",Low (location approximate),Well-known (verify),Unclaimed
+YCH Group,warehouse,sg,Jurong,ych.com,"Supply chain; Warehousing; Distribution",Medium,Well-known (verify),Unclaimed
+Tiong Nam Logistics,warehouse,johor,Johor Bahru,tiongnam.com,"Warehousing; Trucking and haulage; Distribution",Medium (HQ in Johor Bahru),https://www.mida.gov.my/mida-news/tiong-nam-confident-of-better-times-ahead-as-warehouse-rental-rates-soar/,Unclaimed
+Pasir Gudang Forwarding (M) Sdn Bhd,customs,johor,Pasir Gudang,,"Customs forwarding; Freight forwarding",Medium (based on company name),https://www.emis.cn/php/company-profile/MY/Pasir_Gudang_Forwarding__M__Sdn_Bhd_en_4219961.html,Unclaimed
+AIT Worldwide Logistics (Johor Bahru),fwd,johor,Johor Bahru,aitworldwide.com,"Air and ocean freight; Customs brokerage; Warehousing",Medium,https://www.aitworldwide.com/locations/johor-bahru-malaysia/,Unclaimed
+Crane Worldwide Logistics (Johor Bahru),fwd,johor,Johor Bahru,craneww.com,"Air and ocean freight; Customs brokerage; Logistics",Medium,https://www.craneww.com/locations/malaysia/johor-bahru/,Unclaimed

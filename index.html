@@ -274,6 +274,7 @@ main.home.c2 .portsw button{padding:5px 9px}
 .zrow{text-decoration:none;color:var(--ink);display:block}
 .zcount{flex:none;min-width:34px;height:34px;border-radius:12px;background:var(--teal-soft);color:var(--teal);font-weight:700;display:grid;place-items:center;font-size:14px}
 .samplebar{background:var(--warn-soft);color:var(--warn);border-radius:12px;padding:8px 12px;font-size:12.5px;font-weight:600}
+.ctas2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ctas2 .btn{text-decoration:none}
 /* tab bar */
 .tabbar{position:absolute;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-radius:22px 22px 0 0;display:flex;padding:6px 10px calc(6px + env(safe-area-inset-bottom,0px));box-shadow:0 -4px 20px rgba(10,58,87,.08)}
 .tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 7px;text-decoration:none;color:var(--muted);font-size:11px;font-weight:600;position:relative;border-radius:18px}
@@ -1280,18 +1281,19 @@ const zslug = a => a.toLowerCase().replace(/[^a-z]+/g, '');
 const zoneBy = sl => Object.keys(AREAS).find(a => zslug(a) === sl);
 const zLink = b => `<a href="#zone-${zslug(b.area)}" style="color:inherit">${esc(b.area)}</a>`;
 const CATS = [
-  {k:'agent', n:'Ship agents', s:'Port calls and husbandry', c:'#1670A6', b:'#E4F1FA', i:P.anchor, w:['Maritime Agencies','Port Services','Shipping Agencies','Marine Agency']},
-  {k:'fwd', n:'Freight forwarders', s:'Sea, air and trucking', c:'#0E4F7A', b:'#E6EDF3', i:P.box, w:['Logistics','Freight','Global Forwarding','Cargo']},
-  {k:'yard', n:'Shipyards & repair', s:'Docking, repair, fabrication', c:'#8A5A0F', b:'#FBF0DD', i:P.ship, w:['Shipyard','Marine Engineering','Dockyard','Ship Repair']},
-  {k:'tug', n:'Tug & barge', s:'Towage, barges, workboats', c:'#6D4BB5', b:'#EEE8FA', i:P.grid, w:['Tug & Barge','Towage','Marine Transport','Workboats']},
-  {k:'chandler', n:'Ship chandlers', s:'Provisions and stores', c:'#16865A', b:'#E2F4EB', i:P.tag, w:['Ship Supply','Marine Supplies','Chandlers','Provisions']},
-  {k:'bunker', n:'Bunkering', s:'Fuel and lubricants', c:'#C2372B', b:'#FBE6E3', i:P.spark, w:['Bunkering','Petroleum Marine','Fuel Services','Energy Marine']},
-  {k:'crew', n:'Crewing', s:'Manning and crew change', c:'#1670A6', b:'#fff', i:P.badge, w:['Crew Management','Manning','Seafarer Services','Crewing']},
-  {k:'survey', n:'Surveyors', s:'Survey, class, inspection', c:'#0E4F7A', b:'#fff', i:P.shield, w:['Marine Surveyors','Inspection','Survey & Consultancy','Marine Consultants']},
-  {k:'broker', n:'Ship brokers', s:'Sale, purchase, charter', c:'#8A5A0F', b:'#fff', i:P.chart, w:['Shipbroking','Ship Brokers','Chartering','Marine Brokers']},
-  {k:'customs', n:'Customs brokers', s:'Permits and clearance', c:'#16865A', b:'#fff', i:P.plus, w:['Customs Services','Declaration Services','Trade Services','Forwarding & Customs']},
-  {k:'warehouse', n:'Warehousing', s:'Storage and haulage', c:'#6D4BB5', b:'#fff', i:P.box, w:['Warehousing','Distribution','Haulage','Depot Services']},
-  {k:'insure', n:'Marine insurance', s:'Hull, cargo, P&I', c:'#C2372B', b:'#fff', i:P.shield, w:['Marine Insurance','Insurance Brokers','Risk Services','Underwriting']}
+  {k:'port', n:'Ports & terminals', s:'Container, bulk and liquid terminals', c:'#0E4F7A', b:'#E6EDF3', i:P.anchor, w:[]},
+  {k:'agent', n:'Ship agents', s:'Port calls and husbandry', c:'#1670A6', b:'#E4F1FA', i:P.pin, w:[]},
+  {k:'yard', n:'Shipyards & repair', s:'Docking, repair, fabrication', c:'#8A5A0F', b:'#FBF0DD', i:P.ship, w:[]},
+  {k:'fwd', n:'Freight forwarders', s:'Sea, air and trucking', c:'#6D4BB5', b:'#EEE8FA', i:P.box, w:[]},
+  {k:'bunker', n:'Bunkering', s:'Fuel and lubricants', c:'#C2372B', b:'#fff', i:P.spark, w:[]},
+  {k:'broker', n:'Ship brokers', s:'Sale, purchase, charter', c:'#8A5A0F', b:'#fff', i:P.chart, w:[]},
+  {k:'survey', n:'Class & surveyors', s:'Classification, survey, inspection', c:'#0E4F7A', b:'#fff', i:P.shield, w:[]},
+  {k:'crew', n:'Ship & crew mgmt', s:'Ship management and manning', c:'#1670A6', b:'#fff', i:P.badge, w:[]},
+  {k:'insure', n:'Marine insurance', s:'Hull, cargo, P&I', c:'#C2372B', b:'#fff', i:P.shield, w:[]},
+  {k:'warehouse', n:'Warehousing', s:'Storage and haulage', c:'#6D4BB5', b:'#fff', i:P.box, w:[]},
+  {k:'tug', n:'Tug & barge', s:'Towage, barges, workboats', c:'#16865A', b:'#fff', i:P.grid, w:[]},
+  {k:'customs', n:'Customs brokers', s:'Permits and clearance', c:'#16865A', b:'#fff', i:P.plus, w:[]},
+  {k:'chandler', n:'Ship chandlers', s:'Provisions and stores', c:'#16865A', b:'#fff', i:P.tag, w:[]}
 ];
 const cat = k => CATS.find(c => c.k === k);
 const SERVICES = {
@@ -1302,32 +1304,12 @@ const SERVICES = {
   broker:['Sale and purchase','Time charter','Voyage charter','Valuations','Newbuilding'], customs:['Import and export permits','GST and SST filing','Free zone permits','Duty drawback','Trade compliance'],
   warehouse:['General warehousing','Bonded warehouse','Container depot','Prime mover haulage','Cross-docking'], insure:['Hull and machinery','Cargo insurance','P&I cover','Charterer liability','Claims handling']
 };
-const NAMEP = ['Selat','Tanjung','Bahtera','Lautan','Pelangi','Merlion','Teluk','Straits','Harbourline','Kuala','Pulau','Jaya','Samudera','Orient','Bayu','Gemilang','Sinar','Mutiara','Pantai','Dermaga','Seri','Equator','Lion Gate','Coral'];
-const DIR = [];
-const usedNames = new Set();
-CATS.forEach((ct, ci) => {
-  const nJ = ci < 6 ? 6 : 3, nS = ci < 6 ? 6 : 4;
-  [['johor', nJ], ['sg', nS]].forEach(([port, n]) => {
-    const areas = Object.keys(AREAS).filter(a => AREAS[a].p === port);
-    for (let i = 0; i < n; i++) {
-      let name; do { name = `${pick(NAMEP)} ${pick(ct.w)} ${port === 'sg' ? 'Pte Ltd' : 'Sdn Bhd'}`; } while (usedNames.has(name)); usedNames.add(name);
-      const area = pick(areas); const A0 = AREAS[area];
-      const svc = shuffle(SERVICES[ct.k]).slice(0, ri(3, 5));
-      DIR.push({id: `B${DIR.length + 1}`, name, cat: ct.k, port, area, lon: A0.lon + (rnd() - .5) * .06, lat: A0.lat + (rnd() - .5) * .025,
-        svc, more: rnd() < .35 ? pick(CATS.filter(x => x.k !== ct.k)).k : null,
-        verified: rnd() < .78, featured: i === 0 && (ci % 2 === 0 || port === 'sg'), rating: +(3.9 + rnd() * 1.05).toFixed(1), reviews: ri(3, 120),
-        since: ri(1988, 2021), staff: pick(['1–10','11–50','51–200','200+']), hours: pick(['Mon–Fri 9am–6pm','24/7 operations','Mon–Sat 8am–6pm']),
-        phone: port === 'sg' ? `+65 6${ri(100, 999)} ${ri(1000, 9999)}` : `+60 7-${ri(200, 399)} ${ri(1000, 9999)}`,
-        reg: port === 'sg' ? `UEN ${ri(1990, 2021)}${ri(10000, 99999)}${pick('KMNRWZ'.split(''))}` : `SSM ${ri(1990, 2021)}01${ri(100000, 999999)}`,
-        ports: port === 'sg' ? shuffle(['Singapore','Johor','Batam','Port Klang']).slice(0, ri(1, 3)).sort((a, b) => a === 'Singapore' ? -1 : 1) : shuffle(['Johor','Singapore','Port Klang','Batam']).slice(0, ri(1, 3)).sort((a, b) => a === 'Johor' ? -1 : 1),
-        color: COLORS[DIR.length % COLORS.length]});
-    }
-  });
-});
-DIR.forEach(b => { if (!b.ports.includes(PORTS[b.port].n)) b.ports.unshift(PORTS[b.port].n); });
+const REAL = [["Malaysia Marine and Heavy Engineering (MMHE)", "yard", "johor", "Pasir Gudang", "mmhe.com.my", ["Dry docking", "Ship repair and conversion", "Offshore fabrication"], "High", "https://en.wikipedia.org/wiki/Malaysia_Marine_and_Heavy_Engineering"], ["Johor Port Berhad", "port", "johor", "Pasir Gudang", "johorport.com.my", ["Port operator", "Towage and berthing", "Offshore inspection and repair centre"], "High", "https://www.johorport.com.my/services/marine-services"], ["Port of Tanjung Pelepas (PTP)", "port", "johor", "Tanjung Pelepas", "ptp.com.my", ["Container terminal", "Transhipment", "Free zone"], "High", "Well-known port operator (verify)"], ["TLP Terminal Sdn Bhd (Tanjung Langsat Port)", "port", "johor", "Tanjung Langsat", "tlpterminal.com.my", ["Liquid bulk terminal", "Oil and gas supply base", "Port services"], "High", "https://en.wikipedia.org/wiki/Tanjung_Langsat_Port"], ["Pengerang Independent Terminals", "port", "johor", "Pengerang", "vopak.com", ["Petroleum storage terminal", "Deepwater jetties", "Blending"], "High", "https://www.vopak.com/terminals/pengerang-independent-terminals"], ["Pengerang Terminals (Two) Sdn Bhd", "port", "johor", "Pengerang", "vopak.com", ["Petroleum and chemical storage", "Jetty services"], "High", "https://www.vopak.com/terminals/pengerang-terminals-two"], ["Dialog Group (Pengerang Deepwater Terminal)", "port", "johor", "Pengerang", "dialogasia.com", ["Tank terminals", "Marine services", "Engineering"], "High", "https://www.offshore-technology.com/projects/pengerang-deepwater-terminal/"], ["GAC Malaysia", "agent", "johor", "Pasir Gudang", "gac.com/malaysia", ["Ship agency", "Husbandry services", "Launch services", "Warehousing"], "Medium (Johor office location to confirm)", "https://www.gac.com/malaysia/shipping/ship-agency"], ["Wilhelmsen Ships Service (Pasir Gudang)", "agent", "johor", "Pasir Gudang", "wilhelmsen.com", ["Ships agency", "Marine products", "Crew change support"], "High", "https://www.wilhelmsen.com/contacts-locations/locations/asia/malaysia/sa-offices/pasir-gudang"], ["Seatrium", "yard", "sg", "Tuas", "seatrium.com", ["Ship repair and upgrades", "Offshore rigs and platforms", "Newbuilding"], "High", "Well-known (Tuas Boulevard yard) (verify)"], ["ST Engineering Marine", "yard", "sg", "Jurong", "stengg.com", ["Ship repair and conversion", "Shipbuilding", "Defence vessels"], "Medium (Benoi yard)", "https://www.stengg.com/en/defence/sea/ship-repair-conversion"], ["PSA Marine", "tug", "sg", "Keppel", "psamarine.com", ["Harbour towage", "Pilotage", "Marine services"], "Medium (office location approximate)", "Well-known (verify)"], ["PSA Singapore", "port", "sg", "Pasir Panjang", "singaporepsa.com", ["Container terminals", "Transhipment"], "High", "Well-known (verify)"], ["Jurong Port", "port", "sg", "Jurong", "jp.com.sg", ["Multipurpose port", "Bulk and conventional cargo"], "High", "Well-known (verify)"], ["GAC Singapore", "agent", "sg", "Raffles Place", "gac.com/singapore", ["Ship agency", "Husbandry", "Logistics"], "Low (office location approximate)", "Well-known (verify)"], ["Ben Line Agencies", "agent", "sg", "Raffles Place", "benline.com", ["Ship agency", "Liner agency", "Logistics"], "Low (office location approximate)", "Well-known (verify)"], ["Inchcape Shipping Services", "agent", "sg", "Raffles Place", "iss-shipping.com", ["Port agency", "Husbandry", "Hub agency"], "Low (office location approximate)", "Well-known (verify)"], ["Wilhelmsen Ships Service (Singapore)", "agent", "sg", "Raffles Place", "wilhelmsen.com", ["Ships agency", "Marine products", "Ship supply"], "Low (office location approximate)", "Well-known (verify)"], ["Vitol Bunkers (S) Pte Ltd", "bunker", "sg", "Raffles Place", "vitol.com", ["Marine fuel supply", "VLSFO and MGO delivery"], "Low (office location approximate)", "MPA licensed bunker supplier list (verify current)"], ["Minerva Bunkering", "bunker", "sg", "Raffles Place", "minervabunkering.com", ["Marine fuel supply", "Bunker delivery"], "Low (office location approximate)", "https://marinelink.com/news/singapore-adds-minerva-bunkering-tfg-477770"], ["TFG Marine", "bunker", "sg", "Raffles Place", "tfgmarine.com", ["Marine fuel supply", "Bunker procurement"], "Low (office location approximate)", "https://marinelink.com/news/singapore-adds-minerva-bunkering-tfg-477770"], ["TotalEnergies Marine Fuels", "bunker", "sg", "Raffles Place", "totalenergies.com", ["Marine fuels", "LNG bunkering", "Lubricants"], "Low (office location approximate)", "MPA licensed bunker supplier list (verify current)"], ["Clarksons (Singapore)", "broker", "sg", "Raffles Place", "clarksons.com", ["Shipbroking", "Sale and purchase", "Chartering", "Research"], "Low (office location approximate)", "Well-known (verify)"], ["Braemar (Singapore)", "broker", "sg", "Raffles Place", "braemar.com", ["Shipbroking", "Chartering", "Sale and purchase"], "Low (office location approximate)", "Well-known (verify)"], ["SSY (Simpson Spence Young)", "broker", "sg", "Raffles Place", "ssyonline.com", ["Dry and tanker chartering", "Sale and purchase"], "Low (office location approximate)", "Well-known (verify)"], ["Howe Robinson Partners", "broker", "sg", "Raffles Place", "howerobinson.com", ["Container and dry bulk broking", "Sale and purchase"], "Low (office location approximate)", "Well-known (verify)"], ["ABS (American Bureau of Shipping)", "survey", "sg", "Raffles Place", "eagle.org", ["Classification", "Surveys", "Offshore certification"], "Low (office location approximate)", "Well-known (verify)"], ["DNV", "survey", "sg", "Raffles Place", "dnv.com", ["Classification", "Surveys", "Certification"], "Low (office location approximate)", "Well-known (verify)"], ["Lloyd's Register", "survey", "sg", "Raffles Place", "lr.org", ["Classification", "Surveys", "Advisory"], "Low (office location approximate)", "Well-known (verify)"], ["Bureau Veritas Marine & Offshore", "survey", "sg", "Raffles Place", "marine-offshore.bureauveritas.com", ["Classification", "Surveys", "Inspection"], "Low (office location approximate)", "Well-known (verify)"], ["ClassNK", "survey", "sg", "Raffles Place", "classnk.or.jp", ["Classification", "Surveys"], "Low (office location approximate)", "Well-known (verify)"], ["Anglo-Eastern Ship Management", "crew", "sg", "Raffles Place", "angloeastern.com", ["Ship management", "Crew management", "Training"], "Low (office location approximate)", "Well-known (verify)"], ["Fleet Management", "crew", "sg", "Raffles Place", "fleetship.com", ["Ship management", "Crewing"], "Low (office location approximate)", "Well-known (verify)"], ["Synergy Marine Group", "crew", "sg", "Raffles Place", "synergyship.com", ["Ship management", "Crew management"], "Low (office location approximate)", "Well-known (verify)"], ["Bernhard Schulte Shipmanagement", "crew", "sg", "Raffles Place", "bs-shipmanagement.com", ["Ship management", "Crewing", "Training"], "Low (office location approximate)", "Well-known (verify)"], ["Gard (Singapore)", "insure", "sg", "Raffles Place", "gard.no", ["P&I cover", "Hull and machinery", "Claims handling"], "Low (office location approximate)", "Well-known (verify)"], ["NorthStandard (Singapore)", "insure", "sg", "Raffles Place", "north-standard.com", ["P&I cover", "Defence", "Claims handling"], "Low (office location approximate)", "Well-known (verify)"], ["Skuld (Singapore)", "insure", "sg", "Raffles Place", "skuld.com", ["P&I cover", "Hull and machinery"], "Low (office location approximate)", "Well-known (verify)"], ["Kuehne+Nagel Singapore", "fwd", "sg", "Raffles Place", "kuehne-nagel.com", ["Sea freight", "Air freight", "Contract logistics"], "Low (office location approximate)", "Well-known (verify)"], ["DB Schenker Singapore", "fwd", "sg", "Raffles Place", "dbschenker.com", ["Ocean freight", "Air freight", "Contract logistics"], "Low (office location approximate)", "Well-known (verify)"], ["DHL Global Forwarding Singapore", "fwd", "sg", "Raffles Place", "dhl.com", ["Ocean freight", "Air freight", "Customs brokerage"], "Low (office location approximate)", "Well-known (verify)"], ["CWT", "warehouse", "sg", "Pasir Panjang", "cwtsg.com", ["Warehousing", "Container depot", "Logistics"], "Low (location approximate)", "Well-known (verify)"], ["YCH Group", "warehouse", "sg", "Jurong", "ych.com", ["Supply chain", "Warehousing", "Distribution"], "Medium", "Well-known (verify)"], ["Tiong Nam Logistics", "warehouse", "johor", "Johor Bahru", "tiongnam.com", ["Warehousing", "Trucking and haulage", "Distribution"], "Medium (HQ in Johor Bahru)", "https://www.mida.gov.my/mida-news/tiong-nam-confident-of-better-times-ahead-as-warehouse-rental-rates-soar/"], ["Pasir Gudang Forwarding (M) Sdn Bhd", "customs", "johor", "Pasir Gudang", "", ["Customs forwarding", "Freight forwarding"], "Medium (based on company name)", "https://www.emis.cn/php/company-profile/MY/Pasir_Gudang_Forwarding__M__Sdn_Bhd_en_4219961.html"], ["AIT Worldwide Logistics (Johor Bahru)", "fwd", "johor", "Johor Bahru", "aitworldwide.com", ["Air and ocean freight", "Customs brokerage", "Warehousing"], "Medium", "https://www.aitworldwide.com/locations/johor-bahru-malaysia/"], ["Crane Worldwide Logistics (Johor Bahru)", "fwd", "johor", "Johor Bahru", "craneww.com", ["Air and ocean freight", "Customs brokerage", "Logistics"], "Medium", "https://www.craneww.com/locations/malaysia/johor-bahru/"]];
+const DIR = REAL.map((r, i) => { const A0 = AREAS[r[3]]; return {id: `B${i + 1}`, name: r[0], cat: r[1], port: r[2], area: r[3], website: r[4], svc: r[5], conf: r[6], source: r[7],
+  lon: A0.lon + (rnd() - .5) * .05, lat: A0.lat + (rnd() - .5) * .02, more: null, verified: false, featured: false, rating: null, color: COLORS[i % COLORS.length]}; });
 const biz = id => DIR.find(b => b.id === id);
 const bizIn = (k, port) => DIR.filter(b => (b.cat === k || b.more === k) && (port === 'all' || b.port === port));
-S.zone = 'all'; S.zcat = 'all'; S.port = 'all'; S.saved = new Set([DIR[0].id, DIR[13].id]); S.dsort = 'featured'; S.mapCat = 'all'; S.mapSel = null;
+S.zone = 'all'; S.zcat = 'all'; S.port = 'all'; S.saved = new Set(); S.dsort = 'featured'; S.mapCat = 'all'; S.mapSel = null;
 const bAvatar = b => `<span class="avatar" style="background:${b.color}">${esc(initials(b.name))}</span>`;
 const bVer = b => b.verified ? `<span class="verified">${IC.shield} Verified</span>` : '';
 const heart = on => `<svg width="18" height="18" viewBox="0 0 24 24" fill="${on ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>`;
@@ -1337,9 +1319,9 @@ IC.phone = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="
 IC.mail = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>';
 const bCard = b => `<div class="card link bcard" data-href="#biz-${b.id}">
   <div class="row" style="flex-wrap:nowrap;align-items:flex-start">${bAvatar(b)}<div style="flex:1;min-width:0"><b class="small" style="display:block">${esc(b.name)}</b>
-  <div class="meta">${IC.pin} ${esc(b.area)}, ${PORTS[b.port].n} · <span class="stars">★</span> ${b.rating}</div></div>
+  <div class="meta">${IC.pin} ${esc(b.area)}, ${PORTS[b.port].n} · ${cat(b.cat).n}</div></div>
   <button class="savebtn ${S.saved.has(b.id) ? 'on' : ''}" data-act="toggleSave" data-b="${b.id}" aria-label="Save">${heart(S.saved.has(b.id))}</button></div>
-  <div class="row" style="gap:6px;margin-top:8px">${b.featured ? '<span class="pill feat">Featured</span>' : ''}${bVer(b)}<span class="xs muted" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1">${esc(b.svc.slice(0, 3).join(' · '))}</span></div></div>`;
+  <div class="row" style="gap:6px;margin-top:8px;flex-wrap:nowrap">${b.verified ? bVer(b) : '<span class="pill">Unclaimed</span>'}<span class="xs muted" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1">${esc(b.svc.slice(0, 3).join(' · '))}</span></div></div>`;
 const portPills = () => `<div class="portsw">${[['all','All'], ['johor','Johor'], ['sg','Singapore']].map(([k, n]) => `<button class="${S.port === k ? 'on' : ''}" data-act="setPort" data-p="${k}">${n}</button>`).join('')}</div>`;
 
 V.home = () => {
@@ -1364,8 +1346,8 @@ V.home = () => {
     <div class="icongrid">${rest.map(c => `<a class="ig" href="#dir-${c.k}">${DUO(c.c, '#fff', c.i)}${c.n}</a>`).join('')}<a class="ig" href="#cats">${DUO('#0E4F7A', '#fff', P.grid)}More</a></div>
   </section>
   <section class="adslot" id="promo-wrap" aria-label="Advertising">
-    <div class="promo" id="promo">${feat.map(b => { const c = cat(b.cat); return `<div class="pcard" data-href="#biz-${b.id}"><span class="who">${c.n}</span><span class="tag">Ad · Sample</span><h3>${esc(b.name.replace(/ (Pte Ltd|Sdn Bhd)$/, ''))}</h3><div class="bot"><span class="dur">${IC.pin} ${esc(b.area)}</span><span class="from">★<b>${b.rating}</b></span></div></div>`; }).join('')}</div>
-    <div class="dots" id="promo-dots">${feat.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>
+    <div class="promo" id="promo">${[['Put your company in front of buyers', 'Featured listing', 'from SGD 99/mo'], ['Banner for ' + (S.port === 'sg' ? 'Singapore' : S.port === 'johor' ? 'Johor' : 'Johor and Singapore'), 'Home banner', 'from SGD 300/mo'], ['Claim your free company page', 'Free listing', 'SGD 0']].map(x => `<div class="pcard" data-href="${x[1] === 'Free listing' ? '#account' : '#dplans'}"><span class="who">Advertise on SeaHub</span><span class="tag">Ad space</span><h3>${x[0]}</h3><div class="bot"><span class="dur">${x[1]}</span><span class="from"><b>${x[2]}</b></span></div></div>`).join('')}</div>
+    <div class="dots" id="promo-dots">${[0, 1, 2].map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>
   </section>`;
 };
 V.zones = () => `${portPills()}
@@ -1375,7 +1357,7 @@ V.zones = () => `${portPills()}
   <div class="card row" style="flex-wrap:nowrap"><span class="pill sea">Coming soon</span><span class="small muted">Port Klang and Batam zones.</span></div>`;
 V.zone = sl => {
   const a = zoneBy(sl); if (!a) return V.notfound(); if (S.zlast !== sl) { S.zcat = 'all'; S.zlast = sl; } const zi = ZONEINFO[a]; const all = DIR.filter(b => b.area === a);
-  const cats = CATS.filter(c => all.some(b => b.cat === c.k)); const rs = all.filter(b => S.zcat === 'all' || b.cat === S.zcat).sort((x, y) => (y.featured - x.featured) || (y.verified - x.verified) || y.rating - x.rating);
+  const cats = CATS.filter(c => all.some(b => b.cat === c.k)); const rs = all.filter(b => S.zcat === 'all' || b.cat === S.zcat).sort((x, y) => (y.verified - x.verified) || x.name.localeCompare(y.name));
   return `<div><div class="eyebrow">${PORTS[AREAS[a].p].n}${zi.sez ? ' · JS-SEZ' : ''}</div><h1>${a}</h1><div class="small muted">${zi.sez ? `Part of the ${esc(zi.sez)} flagship zone. ` : ''}${esc(zi.d)}.</div></div>
   ${miniMap(all, null)}
   <div class="chips scroll"><button class="chip ${S.zcat === 'all' ? 'on' : ''}" data-act="zCat" data-k="all">All (${all.length})</button>${cats.map(c => `<button class="chip ${S.zcat === c.k ? 'on' : ''}" data-act="zCat" data-k="${c.k}">${c.n} (${all.filter(b => b.cat === c.k).length})</button>`).join('')}</div>
@@ -1388,11 +1370,11 @@ V.cats = () => `${portPills()}
 V.dir = k => {
   const c = cat(k); if (!c) return V.notfound();
   let rs = bizIn(k, S.port); if (S.zone !== 'all') rs = rs.filter(b => b.area === S.zone);
-  rs = rs.slice().sort((a, b) => S.dsort === 'rating' ? b.rating - a.rating : S.dsort === 'name' ? a.name.localeCompare(b.name) : (b.featured - a.featured) || (b.verified - a.verified) || b.rating - a.rating);
+  rs = rs.slice().sort((a, b) => S.dsort === 'name' ? a.name.localeCompare(b.name) : (b.verified - a.verified) || a.name.localeCompare(b.name));
   return `<div><h1>${c.n}</h1><div class="small muted">${c.s}</div></div>
   ${portPills()}
-  <div class="row between"><select class="mini" data-ch="dZone" aria-label="Zone" style="padding-left:0"><option value="all">All zones</option>${Object.keys(AREAS).filter(a => S.port === 'all' || AREAS[a].p === S.port).map(a => `<option ${S.zone === a ? 'selected' : ''}>${a}</option>`).join('')}</select><span class="small muted">${rs.length} companies</span><select class="mini" data-ch="dSort" aria-label="Sort"><option value="featured" ${S.dsort === 'featured' ? 'selected' : ''}>Recommended</option><option value="rating" ${S.dsort === 'rating' ? 'selected' : ''}>Top rated</option><option value="name" ${S.dsort === 'name' ? 'selected' : ''}>A to Z</option></select></div>
-  <div class="samplebar">Sample companies for the prototype. Real listings coming soon.</div><div class="stack">${rs.map(bCard).join('') || '<div class="empty">No companies here yet.</div>'}</div>
+  <div class="row between"><select class="mini" data-ch="dZone" aria-label="Zone" style="padding-left:0"><option value="all">All zones</option>${Object.keys(AREAS).filter(a => S.port === 'all' || AREAS[a].p === S.port).map(a => `<option ${S.zone === a ? 'selected' : ''}>${a}</option>`).join('')}</select><span class="small muted">${rs.length} companies</span><select class="mini" data-ch="dSort" aria-label="Sort"><option value="featured" ${S.dsort === 'featured' ? 'selected' : ''}>Recommended</option><option value="name" ${S.dsort === 'name' ? 'selected' : ''}>A to Z</option></select></div>
+  <div class="samplebar">Listed from public information. Companies can claim their listing.</div><div class="stack">${rs.map(bCard).join('') || '<div class="empty">No companies here yet.</div>'}</div>
   <a class="card row link" href="#account" style="text-decoration:none;color:var(--ink);flex-wrap:nowrap">${DUO('#1670A6', '#E4F1FA', P.plus)}<span><b class="small">Is your company missing?</b><br><span class="xs muted">List it free in 2 minutes</span></span></a>`;
 };
 const miniMap = (pts, sel, h = 300) => {
@@ -1420,20 +1402,20 @@ V.map = () => {
 };
 V.biz = id => {
   const b = biz(id); if (!b) return V.notfound(); const c = cat(b.cat);
-  const similar = DIR.filter(x => x.cat === b.cat && x.id !== b.id && x.port === b.port).slice(0, 3);
-  return `<div class="samplebar">Sample company for the prototype. Not a real business.</div><section class="card stack">
-    <div class="row" style="flex-wrap:nowrap;align-items:flex-start">${bAvatar(b)}<div style="flex:1;min-width:0"><div class="eyebrow">${c.n}</div><div class="row" style="gap:6px"><h1 style="font-size:19px">${esc(b.name)}</h1></div>
-      <div class="row" style="gap:6px;margin-top:4px">${bVer(b)}${b.featured ? '<span class="pill feat">Featured</span>' : ''}<span class="small"><span class="stars">★</span> ${b.rating} <span class="muted">(${b.reviews})</span></span></div></div>
+  const similar = DIR.filter(x => x.cat === b.cat && x.id !== b.id).sort((x, y) => (y.port === b.port) - (x.port === b.port)).slice(0, 3);
+  return `<div class="samplebar">Listed from public information. Not yet claimed or confirmed by the company.</div><section class="card stack">
+    <div class="row" style="flex-wrap:nowrap;align-items:flex-start">${bAvatar(b)}<div style="flex:1;min-width:0"><div class="eyebrow">${c.n}</div><h1 style="font-size:19px">${esc(b.name)}</h1>
+      <div class="row" style="gap:6px;margin-top:4px">${b.verified ? bVer(b) : '<span class="pill">Unclaimed</span>'}</div></div>
       <button class="savebtn ${S.saved.has(b.id) ? 'on' : ''}" data-act="toggleSave" data-b="${b.id}" aria-label="Save">${heart(S.saved.has(b.id))}</button></div>
-    <div class="meta">${IC.pin} ${zLink(b)}, ${PORTS[b.port].n}${ZONEINFO[b.area].sez ? ' · JS-SEZ' : ''} · ${IC.clock} ${esc(b.hours)}</div>
-    <div class="ctas"><button class="btn primary" data-act="contact" data-how="WhatsApp">${IC.wa} WhatsApp</button><button class="btn" data-act="contact" data-how="Call">${IC.phone} Call</button><button class="btn" data-act="contact" data-how="Email">${IC.mail} Email</button></div>
+    <div class="meta">${IC.pin} <span>${zLink(b)}, ${PORTS[b.port].n}${ZONEINFO[b.area].sez ? ' · JS-SEZ' : ''}</span></div>
+    <div class="ctas2">${b.website ? `<a class="btn primary" href="https://${esc(b.website)}" target="_blank" rel="noopener" data-act="webOut" data-w="${esc(b.website)}">Visit website</a>` : ''}<button class="btn" data-act="claim">Claim this listing</button></div>
   </section>
-  <section class="stack"><h2>Services</h2><div class="chips">${b.svc.map(s => `<span class="chip" style="cursor:default">${esc(s)}</span>`).join('')}${b.more ? `<a class="chip" href="#dir-${b.more}" style="text-decoration:none">Also: ${cat(b.more).n}</a>` : ''}</div></section>
-  <section class="card stack"><h3>About</h3><div class="small">${esc(b.name.replace(/ (Pte Ltd|Sdn Bhd)$/, ''))} has provided ${c.n.toLowerCase()} services in ${esc(b.area)} since ${b.since}, covering ${esc(b.ports.join(', '))}.</div>
-    <div class="specs"><div><span>Founded</span><span>${b.since}</span></div><div><span>Team size</span><span>${b.staff}</span></div><div><span>Ports covered</span><span>${esc(b.ports.join(', '))}</span></div><div><span>Registration</span><span>${esc(b.reg)}</span></div></div>
-    <div class="xs muted">Phone ${esc(b.phone)} · sample details</div></section>
-  <section class="stack"><h2>Location</h2>${miniMap([b], b.id)}</section>
-  ${similar.length ? `<section class="stack"><div class="sect-head"><h2>Similar in ${PORTS[b.port].n}</h2><a href="#dir-${b.cat}">See all</a></div>${similar.map(bCard).join('')}</section>` : ''}`;
+  <section class="stack"><h2>Services</h2><div class="chips">${b.svc.map(x => `<span class="chip" style="cursor:default">${esc(x)}</span>`).join('')}</div></section>
+  <section class="card stack"><h3>Details</h3>
+    <div class="specs"><div><span>Zone</span><span>${esc(b.area)}</span></div><div><span>Country</span><span>${b.port === 'sg' ? 'Singapore' : 'Malaysia'}</span></div>${b.website ? `<div><span>Website</span><span>${esc(b.website)}</span></div>` : ''}<div><span>Location accuracy</span><span>${esc(b.conf)}</span></div></div>
+    <div class="xs muted">Contact details appear once the company claims this listing.</div></section>
+  <section class="stack"><h2>Location</h2>${miniMap([b], b.id)}<div class="xs muted">Approximate position within the zone.</div></section>
+  ${similar.length ? `<section class="stack"><div class="sect-head"><h2>Similar companies</h2><a href="#dir-${b.cat}">See all</a></div>${similar.map(bCard).join('')}</section>` : ''}`;
 };
 V.saved = () => { const rs = DIR.filter(b => S.saved.has(b.id)); return `<div class="small muted">Companies you save show up here, so you can contact them again quickly.</div><div class="stack">${rs.map(bCard).join('') || '<div class="empty">Nothing saved yet. Tap the heart on any company.</div>'}</div>`; };
 V.search = () => {
@@ -1596,6 +1578,8 @@ Object.assign(A, {
   mapCat: d => { S.mapCat = d.k; S.mapSel = null; rerender(); },
   mapPick: d => { S.mapSel = d.b; rerender(); },
   zCat: d => { S.zcat = d.k; rerender(); },
+  webOut: (d, el, e) => { track('website_click', {company: (biz((location.hash.match(/biz-(B\d+)/) || [])[1]) || {}).name || ''}); window.open('https://' + d.w, '_blank', 'noopener'); },
+  claim: () => { track('claim_click', {company: (biz((location.hash.match(/biz-(B\d+)/) || [])[1]) || {}).name || ''}); toast('Thanks. In the real app the company verifies by email or UEN/SSM to claim this page.'); },
   contact: d => (track('contact_' + d.how.toLowerCase(), {company: (biz((location.hash.match(/biz-(B\d+)/) || [])[1]) || {}).name || '', channel: d.how}), toast(`${d.how} opens here in the real app. Sample company.`)),
   listSheet: () => openSheet(`<h2>Add your company</h2><form class="stack" data-form="listCo">
     <div class="field"><label for="lc-n">Company name</label><input id="lc-n" required placeholder="e.g. Selat Marine Services Sdn Bhd"></div>
@@ -1606,7 +1590,7 @@ Object.assign(A, {
 });
 F.listCo = () => {
   const n = $('#lc-n').value.trim(); if (!n) return; const a = $('#lc-a').value; const A0 = AREAS[a];
-  const b = {id: `B${DIR.length + 1}`, name: n, cat: $('#lc-c').value, port: A0.p, area: a, lon: A0.lon, lat: A0.lat, svc: SERVICES[$('#lc-c').value].slice(0, 3), more: null, verified: false, featured: false, rating: 5.0, reviews: 0, since: 2026, staff: '1–10', hours: 'Mon–Fri 9am–6pm', phone: $('#lc-w').value || '-', reg: $('#lc-r').value || 'Pending', ports: [PORTS[A0.p].n], color: COLORS[DIR.length % COLORS.length]};
+  const b = {id: `B${DIR.length + 1}`, name: n, cat: $('#lc-c').value, port: A0.p, area: a, lon: A0.lon, lat: A0.lat, svc: (SERVICES[$('#lc-c').value] || ['Port and terminal services']).slice(0, 3), more: null, verified: false, featured: false, rating: null, website: '', conf: 'Submitted by company, pending check', source: 'Self-submitted', color: COLORS[DIR.length % COLORS.length]};
   track('listing_submitted', {category: b.cat}); DIR.push(b); closeSheet(); toast('Listed. Verification takes 1 to 2 working days.'); go(`#biz-${b.id}`);
 };
 document.addEventListener('change', e => { if (e.target.dataset.ch === 'dSort') { S.dsort = e.target.value; rerender(); } if (e.target.dataset.ch === 'dZone') { S.zone = e.target.value; track('zone_filter', {category: S.zone}); rerender(); } });

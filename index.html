@@ -11,6 +11,8 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}</style>
 </head><body>
+<script>if (/github\.io$/.test(location.hostname)) window.SEAHUB_LOG = {url: 'https://pdpzkrwipjspkvoacdan.supabase.co', key: 'sb_publishable_BohHBilM94d5N1sfubcPkA_ZA5zHB92'};</script>
+<!--CLARITY-->
 <title>SeaHub</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1240,6 +1242,14 @@ V.deals = () => {
   <section class="stack"><h2>In progress (${open.length})</h2>${open.length ? open.map(dealRow).join('') : '<div class="empty">Nothing in progress.</div>'}</section>
   <section class="stack"><h2>Completed (${done.length})</h2>${done.length ? done.map(dealRow).join('') : '<div class="empty">No completed deals yet.</div>'}</section>`;
 };
+/* ---------- analytics: no-op unless Clarity is loaded (GitHub Pages build) ---------- */
+let SID = ''; try { SID = sessionStorage.getItem('sh_sid') || ''; if (!SID) { SID = Math.random().toString(36).slice(2, 12); sessionStorage.setItem('sh_sid', SID); } } catch (e) { SID = Math.random().toString(36).slice(2, 12); }
+const track = (name, tags = {}) => {
+  try { if (window.clarity) { Object.entries(tags).forEach(([k, v]) => window.clarity('set', k, String(v))); window.clarity('event', name); } } catch (e) {}
+  try { const L0 = window.SEAHUB_LOG; if (!L0) return;
+    const row = {session_id: SID, event: name, page: (location.hash || '#home').slice(1, 80), company: tags.company || null, category: tags.category || null, channel: tags.channel || null, query: tags.query || null, port: tags.port || S.port || null, device: /Mobi|Android|iPhone/i.test(navigator.userAgent) ? 'mobile' : 'desktop'};
+    fetch(L0.url + '/rest/v1/events', {method: 'POST', keepalive: true, headers: {'apikey': L0.key, 'Content-Type': 'application/json', 'Prefer': 'return=minimal'}, body: JSON.stringify(row)}).catch(() => {});
+  } catch (e) {} };
 /* ---------- directory (phase 1) ---------- */
 const PORTS = {
   johor:{n:'Johor', live:true}, sg:{n:'Singapore', live:true},
@@ -1428,6 +1438,7 @@ const route = () => {
   let html;
   if (m) html = V[m[1]](m[2]); else html = (V[h] || V.notfound)();
   $('#app').innerHTML = html;
+  try { if (!route.keepScroll) { if (window.clarity) window.clarity('set', 'page', h.replace(/-B\d+$/, '')); if (/^biz-/.test(h)) track('company_view', {company: (biz(h.slice(4)) || {}).name || ''}); if (/^dir-/.test(h)) track('category_view', {category: h.slice(4)}); } } catch (e) {}
   renderShell(h);
   $('#app').className = h === 'home' ? 'home' : '';
   $('#scroller').classList.toggle('locked', h === 'home');
@@ -1549,11 +1560,11 @@ const F = {
     if (k === 'req') { S.cf.tab = 'reqs'; rerender(); } }
 };
 Object.assign(A, {
-  toggleSave: d => { S.saved.has(d.b) ? S.saved.delete(d.b) : S.saved.add(d.b); toast(S.saved.has(d.b) ? 'Saved' : 'Removed from saved'); rerender(); },
-  setPort: d => { S.port = d.p; S.mapSel = null; rerender(); },
+  toggleSave: d => { track(S.saved.has(d.b) ? 'unsave' : 'save', {company: biz(d.b).name}); S.saved.has(d.b) ? S.saved.delete(d.b) : S.saved.add(d.b); toast(S.saved.has(d.b) ? 'Saved' : 'Removed from saved'); rerender(); },
+  setPort: d => { track('port_switch', {port: d.p}); S.port = d.p; S.mapSel = null; rerender(); },
   mapCat: d => { S.mapCat = d.k; S.mapSel = null; rerender(); },
   mapPick: d => { S.mapSel = d.b; rerender(); },
-  contact: d => toast(`${d.how} opens here in the real app. Sample company.`),
+  contact: d => (track('contact_' + d.how.toLowerCase(), {company: (biz((location.hash.match(/biz-(B\d+)/) || [])[1]) || {}).name || '', channel: d.how}), toast(`${d.how} opens here in the real app. Sample company.`)),
   listSheet: () => openSheet(`<h2>Add your company</h2><form class="stack" data-form="listCo">
     <div class="field"><label for="lc-n">Company name</label><input id="lc-n" required placeholder="e.g. Selat Marine Services Sdn Bhd"></div>
     <div class="fgrid"><div class="field"><label for="lc-c">Main service</label><select id="lc-c">${CATS.map(c => `<option value="${c.k}">${c.n}</option>`).join('')}</select></div>
@@ -1564,7 +1575,7 @@ Object.assign(A, {
 F.listCo = () => {
   const n = $('#lc-n').value.trim(); if (!n) return; const a = $('#lc-a').value; const A0 = AREAS[a];
   const b = {id: `B${DIR.length + 1}`, name: n, cat: $('#lc-c').value, port: A0.p, area: a, lon: A0.lon, lat: A0.lat, svc: SERVICES[$('#lc-c').value].slice(0, 3), more: null, verified: false, featured: false, rating: 5.0, reviews: 0, since: 2026, staff: '1–10', hours: 'Mon–Fri 9am–6pm', phone: $('#lc-w').value || '-', reg: $('#lc-r').value || 'Pending', ports: [PORTS[A0.p].n], color: COLORS[DIR.length % COLORS.length]};
-  DIR.push(b); closeSheet(); toast('Listed. Verification takes 1 to 2 working days.'); go(`#biz-${b.id}`);
+  track('listing_submitted', {category: b.cat}); DIR.push(b); closeSheet(); toast('Listed. Verification takes 1 to 2 working days.'); go(`#biz-${b.id}`);
 };
 document.addEventListener('change', e => { if (e.target.dataset.ch === 'dSort') { S.dsort = e.target.value; rerender(); } });
 
@@ -1578,7 +1589,7 @@ document.addEventListener('change', e => {
   const el = e.target; const k = el.dataset.ch; if (!k) return;
   const m = {fqO: () => { S.fq.o = el.value; fixFq(); }, fqD: () => S.fq.d = el.value, fqQ: () => S.fq.qty = Math.max(1, +el.value || 1), vfMax: () => S.vf.max = el.value, vfReg: () => S.vf.region = el.value, vfSort: () => S.vf.sort = el.value, cfReg: () => S.cf.region = el.value, sfPol: () => S.sf.pol = el.value, sfCt: () => S.sf.ctype = el.value, mkLane: () => S.mk.lane = el.value};
   if (k === 'aiLane') { $('#ai-out').innerHTML = aiOut(el.value); return; }
-  if (k === 'qSearch') { S.q = el.value; rerender(); return; }
+  if (k === 'qSearch') { S.q = el.value; if (S.q) track('search', {query: S.q.slice(0, 60)}); rerender(); return; }
   if (m[k]) { m[k](); rerender(); }
 });
 document.addEventListener('submit', e => { const f = e.target.closest('[data-form]'); if (!f) return; e.preventDefault(); F[f.dataset.form] && F[f.dataset.form](f); });

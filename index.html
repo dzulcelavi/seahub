@@ -11,6 +11,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}</style>
 </head><body>
+<script>if (/github\.io$/.test(location.hostname)) { window.dataLayer = window.dataLayer || []; window.gtag = function(){ dataLayer.push(arguments); }; gtag('js', new Date()); var g = document.createElement('script'); g.async = true; g.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-NRQSCNKW'; document.head.appendChild(g); }</script>
 <script>if (/github\.io$/.test(location.hostname)) window.SEAHUB_LOG = {url: 'https://pdpzkrwipjspkvoacdan.supabase.co', key: 'sb_publishable_BohHBilM94d5N1sfubcPkA_ZA5zHB92'};</script>
 <script>if (/github\.io$/.test(location.hostname)) { (function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window, document, "clarity", "script", "zkbtb2rp12"); }</script>
 <title>SeaHub</title>
@@ -1245,11 +1246,14 @@ V.deals = () => {
   <section class="stack"><h2>Completed (${done.length})</h2>${done.length ? done.map(dealRow).join('') : '<div class="empty">No completed deals yet.</div>'}</section>`;
 };
 /* ---------- analytics: no-op unless Clarity is loaded (GitHub Pages build) ---------- */
+const APPMODE = (() => { try { return (matchMedia('(display-mode: standalone)').matches || navigator.standalone) ? 'app' : 'browser'; } catch (e) { return 'browser'; } })();
+try { if (window.clarity) window.clarity('set', 'mode', APPMODE); if (window.gtag) window.gtag('set', 'user_properties', {app_mode: APPMODE}); } catch (e) {}
 let SID = ''; try { SID = sessionStorage.getItem('sh_sid') || ''; if (!SID) { SID = Math.random().toString(36).slice(2, 12); sessionStorage.setItem('sh_sid', SID); } } catch (e) { SID = Math.random().toString(36).slice(2, 12); }
 const track = (name, tags = {}) => {
   try { if (window.clarity) { Object.entries(tags).forEach(([k, v]) => window.clarity('set', k, String(v))); window.clarity('event', name); } } catch (e) {}
+  try { if (window.gtag) window.gtag('event', name, tags); } catch (e) {}
   try { const L0 = window.SEAHUB_LOG; if (!L0) return;
-    const row = {session_id: SID, event: name, page: (location.hash || '#home').slice(1, 80), company: tags.company || null, category: tags.category || null, channel: tags.channel || null, query: tags.query || null, port: tags.port || S.port || null, device: /Mobi|Android|iPhone/i.test(navigator.userAgent) ? 'mobile' : 'desktop'};
+    const row = {session_id: SID, event: name, page: (location.hash || '#home').slice(1, 80), company: tags.company || null, category: tags.category || null, channel: tags.channel || null, query: tags.query || null, port: tags.port || S.port || null, device: (/Mobi|Android|iPhone/i.test(navigator.userAgent) ? 'mobile' : 'desktop') + '-' + APPMODE};
     fetch(L0.url + '/rest/v1/events', {method: 'POST', keepalive: true, headers: {'apikey': L0.key, 'Content-Type': 'application/json', 'Prefer': 'return=minimal'}, body: JSON.stringify(row)}).catch(() => {});
   } catch (e) {} };
 /* ---------- directory (phase 1) ---------- */

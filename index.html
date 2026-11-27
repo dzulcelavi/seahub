@@ -259,6 +259,15 @@ table.data td{padding:10px;border-bottom:1px solid var(--line);vertical-align:to
 .kpi .l{font-size:12px;color:var(--muted)}
 .empty{background:var(--card);border-radius:var(--r);padding:24px;text-align:center;color:var(--muted);font-size:13.5px}
 
+.portsw{display:flex;background:#fff;border-radius:999px;padding:3px;gap:2px;width:max-content;max-width:100%}
+.portsw button{border:0;background:transparent;border-radius:999px;padding:6px 11px;font-size:12.5px;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap}
+.portsw button.on{background:var(--navy);color:#fff}
+main:not(.home) .portsw{background:var(--card)}
+.savebtn{flex:none;border:0;background:var(--soft);width:36px;height:36px;border-radius:12px;display:grid;place-items:center;color:var(--muted);cursor:pointer}
+.savebtn.on{color:#C2372B;background:#FBE6E3}
+.ctas{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px}.ctas .btn{padding:11px 8px}
+.pcard .dur svg{vertical-align:-2px}
+main.home.c2 .portsw button{padding:5px 9px}
 /* tab bar */
 .tabbar{position:absolute;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-radius:22px 22px 0 0;display:flex;padding:6px 10px calc(6px + env(safe-area-inset-bottom,0px));box-shadow:0 -4px 20px rgba(10,58,87,.08)}
 .tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 7px;text-decoration:none;color:var(--muted);font-size:11px;font-weight:600;position:relative;border-radius:18px}
@@ -726,16 +735,16 @@ const aisInfo = v => `<span class="mono">${v.lat.toFixed(4)}°N ${v.lon.toFixed(
 
 /* ---------- shell ---------- */
 const unreadCount = () => threads.filter(t => t.unreadFor && t.unreadFor === myCo()).length;
-const TITLES = {freight:'Freight quotes', vessels:'Vessels for sale', vessel:'Vessel for sale', charter:'Chartering', ch:'Charter vessel', space:'Container space', slot:'Sailing', market:'Market data', inbox:'Messages', thread:'Chat', account:'Profile', deals:'Deals', deal:'Deal', company:'Company', post:'Post a listing', pricing:'Plans and pricing', search:'Search', admin:'Admin'};
-const TABROOTS = ['home','deals','inbox','account'];
+const TITLES = {cats:'All services', dir:'Directory', biz:'Company', map:'Map', saved:'Saved', dplans:'Listing plans', freight:'Freight quotes', vessels:'Vessels for sale', vessel:'Vessel for sale', charter:'Chartering', ch:'Charter vessel', space:'Container space', slot:'Sailing', market:'Market data', inbox:'Messages', thread:'Chat', account:'Profile', deals:'Deals', deal:'Deal', company:'Company', post:'Post a listing', pricing:'Plans and pricing', search:'Search', admin:'Admin'};
+const TABROOTS = ['home','map','saved','account'];
 const renderShell = (route) => {
   const base = route.split('-')[0];
   const ab = $('#appbar');
   if (base === 'home') { ab.className = 'appbar home'; ab.innerHTML = ''; }
-  else { ab.className = 'appbar'; ab.innerHTML = `${TABROOTS.includes(base) ? '' : `<button class="bk" data-act="goBack" aria-label="Back">${IC.back}</button>`}<div class="ttl">${TITLES[base] || 'SeaHub'}</div>${base === 'account' ? '' : `<button class="btn sm" data-act="roleSheet">${esc(me().label)}</button>`}`; }
-  const map = {search:'home', freight:'home', vessels:'home', vessel:'home', charter:'home', ch:'home', space:'home', slot:'home', market:'home', pricing:'account', post:'account', company:'home', thread:'inbox', deal:'deals', admin:'account'};
+  else { ab.className = 'appbar'; ab.innerHTML = `${TABROOTS.includes(base) ? '' : `<button class="bk" data-act="goBack" aria-label="Back">${IC.back}</button>`}<div class="ttl">${TITLES[base] || 'SeaHub'}</div>`; }
+  const map = {cats:'home', dir:'home', biz:'home', dplans:'account', search:'home', freight:'home', vessels:'home', vessel:'home', charter:'home', ch:'home', space:'home', slot:'home', market:'home', pricing:'account', post:'account', company:'home', thread:'inbox', deal:'deals', admin:'account'};
   const active = map[base] || base;
-  const tabs = [['home','Home',IC.home],['deals','Deals',IC.deal],['inbox','Messages',IC.inbox],['account','Profile',IC.user]];
+  const tabs = [['home','Home',IC.home],['map','Map',IC.map],['saved','Saved',IC.heart],['account','Profile',IC.user]];
   $('#tabbar').innerHTML = tabs.map(([k, n, ic]) => `<a href="#${k}" class="${active === k ? 'on' : ''}">${ic}<span>${n}</span>${k === 'inbox' && unreadCount() ? `<span class="badge-dot">${unreadCount()}</span>` : ''}</a>`).join('');
 };
 const toast = (msg) => { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, 2600); };
@@ -1231,10 +1240,190 @@ V.deals = () => {
   <section class="stack"><h2>In progress (${open.length})</h2>${open.length ? open.map(dealRow).join('') : '<div class="empty">Nothing in progress.</div>'}</section>
   <section class="stack"><h2>Completed (${done.length})</h2>${done.length ? done.map(dealRow).join('') : '<div class="empty">No completed deals yet.</div>'}</section>`;
 };
+/* ---------- directory (phase 1) ---------- */
+const PORTS = {
+  johor:{n:'Johor', live:true}, sg:{n:'Singapore', live:true},
+  klang:{n:'Port Klang', live:false}, batam:{n:'Batam', live:false}
+};
+/* areas with schematic map coordinates (lon/lat) */
+const AREAS = {
+  'Pasir Gudang':{p:'johor', lon:103.90, lat:1.49}, 'Tanjung Langsat':{p:'johor', lon:104.00, lat:1.49}, 'Tanjung Pelepas':{p:'johor', lon:103.53, lat:1.42},
+  'Johor Bahru':{p:'johor', lon:103.76, lat:1.51}, 'Pengerang':{p:'johor', lon:104.14, lat:1.42}, 'Gelang Patah':{p:'johor', lon:103.60, lat:1.48},
+  'Tuas':{p:'sg', lon:103.66, lat:1.31}, 'Jurong':{p:'sg', lon:103.71, lat:1.32}, 'Pasir Panjang':{p:'sg', lon:103.77, lat:1.295},
+  'Keppel':{p:'sg', lon:103.83, lat:1.285}, 'Loyang':{p:'sg', lon:103.97, lat:1.37}, 'Sembawang':{p:'sg', lon:103.82, lat:1.43}, 'Raffles Place':{p:'sg', lon:103.85, lat:1.30}
+};
+const CATS = [
+  {k:'agent', n:'Ship agents', s:'Port calls and husbandry', c:'#1670A6', b:'#E4F1FA', i:P.anchor, w:['Maritime Agencies','Port Services','Shipping Agencies','Marine Agency']},
+  {k:'fwd', n:'Freight forwarders', s:'Sea, air and trucking', c:'#0E4F7A', b:'#E6EDF3', i:P.box, w:['Logistics','Freight','Global Forwarding','Cargo']},
+  {k:'yard', n:'Shipyards & repair', s:'Docking, repair, fabrication', c:'#8A5A0F', b:'#FBF0DD', i:P.ship, w:['Shipyard','Marine Engineering','Dockyard','Ship Repair']},
+  {k:'tug', n:'Tug & barge', s:'Towage, barges, workboats', c:'#6D4BB5', b:'#EEE8FA', i:P.grid, w:['Tug & Barge','Towage','Marine Transport','Workboats']},
+  {k:'chandler', n:'Ship chandlers', s:'Provisions and stores', c:'#16865A', b:'#E2F4EB', i:P.tag, w:['Ship Supply','Marine Supplies','Chandlers','Provisions']},
+  {k:'bunker', n:'Bunkering', s:'Fuel and lubricants', c:'#C2372B', b:'#FBE6E3', i:P.spark, w:['Bunkering','Petroleum Marine','Fuel Services','Energy Marine']},
+  {k:'crew', n:'Crewing', s:'Manning and crew change', c:'#1670A6', b:'#fff', i:P.badge, w:['Crew Management','Manning','Seafarer Services','Crewing']},
+  {k:'survey', n:'Surveyors', s:'Survey, class, inspection', c:'#0E4F7A', b:'#fff', i:P.shield, w:['Marine Surveyors','Inspection','Survey & Consultancy','Marine Consultants']},
+  {k:'broker', n:'Ship brokers', s:'Sale, purchase, charter', c:'#8A5A0F', b:'#fff', i:P.chart, w:['Shipbroking','Ship Brokers','Chartering','Marine Brokers']},
+  {k:'customs', n:'Customs brokers', s:'Permits and clearance', c:'#16865A', b:'#fff', i:P.plus, w:['Customs Services','Declaration Services','Trade Services','Forwarding & Customs']},
+  {k:'warehouse', n:'Warehousing', s:'Storage and haulage', c:'#6D4BB5', b:'#fff', i:P.box, w:['Warehousing','Distribution','Haulage','Depot Services']},
+  {k:'insure', n:'Marine insurance', s:'Hull, cargo, P&I', c:'#C2372B', b:'#fff', i:P.shield, w:['Marine Insurance','Insurance Brokers','Risk Services','Underwriting']}
+];
+const cat = k => CATS.find(c => c.k === k);
+const SERVICES = {
+  agent:['Port agency','Husbandry','Crew change','Cash to master','Spare parts clearance'], fwd:['Ocean FCL/LCL','Air freight','Cross-border trucking','Project cargo','Customs clearance'],
+  yard:['Dry docking','Afloat repair','Steel renewal','Hull blasting and painting','Engine overhaul'], tug:['Harbour towage','Barge hire','Anchor handling','Sand and aggregate transport','Workboat charter'],
+  chandler:['Fresh provisions','Deck and engine stores','Bonded stores','Cabin stores','Safety equipment'], bunker:['MGO delivery','VLSFO delivery','Lubricants','Fresh water','Sludge removal'],
+  crew:['Crew manning','Crew change','Training','Visa and travel','Payroll'], survey:['On/off-hire survey','Condition survey','Draft survey','Cargo damage survey','Pre-purchase inspection'],
+  broker:['Sale and purchase','Time charter','Voyage charter','Valuations','Newbuilding'], customs:['Import and export permits','GST and SST filing','Free zone permits','Duty drawback','Trade compliance'],
+  warehouse:['General warehousing','Bonded warehouse','Container depot','Prime mover haulage','Cross-docking'], insure:['Hull and machinery','Cargo insurance','P&I cover','Charterer liability','Claims handling']
+};
+const NAMEP = ['Selat','Tanjung','Bahtera','Lautan','Pelangi','Merlion','Teluk','Straits','Harbourline','Kuala','Pulau','Jaya','Samudera','Orient','Bayu','Gemilang','Sinar','Mutiara','Pantai','Dermaga','Seri','Equator','Lion Gate','Coral'];
+const DIR = [];
+const usedNames = new Set();
+CATS.forEach((ct, ci) => {
+  const nJ = ci < 6 ? 6 : 3, nS = ci < 6 ? 6 : 4;
+  [['johor', nJ], ['sg', nS]].forEach(([port, n]) => {
+    const areas = Object.keys(AREAS).filter(a => AREAS[a].p === port);
+    for (let i = 0; i < n; i++) {
+      let name; do { name = `${pick(NAMEP)} ${pick(ct.w)} ${port === 'sg' ? 'Pte Ltd' : 'Sdn Bhd'}`; } while (usedNames.has(name)); usedNames.add(name);
+      const area = pick(areas); const A0 = AREAS[area];
+      const svc = shuffle(SERVICES[ct.k]).slice(0, ri(3, 5));
+      DIR.push({id: `B${DIR.length + 1}`, name, cat: ct.k, port, area, lon: A0.lon + (rnd() - .5) * .06, lat: A0.lat + (rnd() - .5) * .025,
+        svc, more: rnd() < .35 ? pick(CATS.filter(x => x.k !== ct.k)).k : null,
+        verified: rnd() < .78, featured: i === 0 && (ci % 2 === 0 || port === 'sg'), rating: +(3.9 + rnd() * 1.05).toFixed(1), reviews: ri(3, 120),
+        since: ri(1988, 2021), staff: pick(['1–10','11–50','51–200','200+']), hours: pick(['Mon–Fri 9am–6pm','24/7 operations','Mon–Sat 8am–6pm']),
+        phone: port === 'sg' ? `+65 6${ri(100, 999)} ${ri(1000, 9999)}` : `+60 7-${ri(200, 399)} ${ri(1000, 9999)}`,
+        reg: port === 'sg' ? `UEN ${ri(1990, 2021)}${ri(10000, 99999)}${pick('KMNRWZ'.split(''))}` : `SSM ${ri(1990, 2021)}01${ri(100000, 999999)}`,
+        ports: port === 'sg' ? shuffle(['Singapore','Johor','Batam','Port Klang']).slice(0, ri(1, 3)).sort((a, b) => a === 'Singapore' ? -1 : 1) : shuffle(['Johor','Singapore','Port Klang','Batam']).slice(0, ri(1, 3)).sort((a, b) => a === 'Johor' ? -1 : 1),
+        color: COLORS[DIR.length % COLORS.length]});
+    }
+  });
+});
+DIR.forEach(b => { if (!b.ports.includes(PORTS[b.port].n)) b.ports.unshift(PORTS[b.port].n); });
+const biz = id => DIR.find(b => b.id === id);
+const bizIn = (k, port) => DIR.filter(b => (b.cat === k || b.more === k) && (port === 'all' || b.port === port));
+S.port = 'all'; S.saved = new Set([DIR[0].id, DIR[13].id]); S.dsort = 'featured'; S.mapCat = 'all'; S.mapSel = null;
+const bAvatar = b => `<span class="avatar" style="background:${b.color}">${esc(initials(b.name))}</span>`;
+const bVer = b => b.verified ? `<span class="verified">${IC.shield} Verified</span>` : '';
+const heart = on => `<svg width="18" height="18" viewBox="0 0 24 24" fill="${on ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>`;
+IC.map = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>';
+IC.heart = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>';
+IC.phone = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>';
+IC.mail = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>';
+const bCard = b => `<div class="card link bcard" data-href="#biz-${b.id}">
+  <div class="row" style="flex-wrap:nowrap;align-items:flex-start">${bAvatar(b)}<div style="flex:1;min-width:0"><b class="small" style="display:block">${esc(b.name)}</b>
+  <div class="meta">${IC.pin} ${esc(b.area)}, ${PORTS[b.port].n} · <span class="stars">★</span> ${b.rating}</div></div>
+  <button class="savebtn ${S.saved.has(b.id) ? 'on' : ''}" data-act="toggleSave" data-b="${b.id}" aria-label="Save">${heart(S.saved.has(b.id))}</button></div>
+  <div class="row" style="gap:6px;margin-top:8px">${b.featured ? '<span class="pill feat">Featured</span>' : ''}${bVer(b)}<span class="xs muted" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1">${esc(b.svc.slice(0, 3).join(' · '))}</span></div></div>`;
+const portPills = () => `<div class="portsw">${[['all','All'], ['johor','Johor'], ['sg','Singapore']].map(([k, n]) => `<button class="${S.port === k ? 'on' : ''}" data-act="setPort" data-p="${k}">${n}</button>`).join('')}</div>`;
+
+V.home = () => {
+  const top = CATS.slice(0, 4), rest = CATS.slice(4, 11);
+  const feat = DIR.filter(b => b.featured && (S.port === 'all' || b.port === S.port)).slice(0, 5);
+  const count = DIR.filter(b => S.port === 'all' || b.port === S.port).length;
+  return `
+  <section class="homehead">
+    <svg class="rings" width="260" height="260" viewBox="0 0 260 260" aria-hidden="true"><circle cx="130" cy="130" r="50" stroke="#C7881E" stroke-width="2" fill="none"/><circle cx="130" cy="130" r="85" stroke="#1E88C7" stroke-width="2" fill="none"/><circle cx="130" cy="130" r="120" stroke="#1E88C7" stroke-width="2" fill="none"/></svg>
+    <div class="row between" style="flex-wrap:nowrap">
+      <span class="wm" aria-label="SeaHub"><span><span class="sea">Sea</span><span class="hub">Hub</span></span><svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><clipPath id="wmc"><circle cx="32" cy="32" r="23"/></clipPath><g clip-path="url(#wmc)" fill="none" stroke="#1E88C7" stroke-width="3.2" stroke-linecap="round"><path d="M-3 35q5-4 10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0"/><path d="M-3 41q5-4 10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0"/><path d="M-3 47q5-4 10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0"/><path d="M-3 53q5-4 10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0"/></g><circle cx="32" cy="32" r="29" fill="none" stroke="#C7881E" stroke-width="4"/></svg></span>
+      ${portPills()}
+    </div>
+    <div class="tagline">Marine services, <span>one place.</span></div>
+  </section>
+  <button class="searchbar" data-act="goSearch"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Search ${count} companies or services…</button>
+  <section class="stack">
+    <div class="sect-head"><h2>Popular</h2><a href="#cats">All services</a></div>
+    <div class="mainfeat">${top.map(c => `<a class="mf" href="#dir-${c.k}">${DUO(c.c, c.b, c.i)}<span><b>${c.n}</b><small>${bizIn(c.k, S.port).length} companies</small></span></a>`).join('')}</div>
+  </section>
+  <section class="stack">
+    <div class="icongrid">${rest.map(c => `<a class="ig" href="#dir-${c.k}">${DUO(c.c, '#fff', c.i)}${c.n}</a>`).join('')}<a class="ig" href="#cats">${DUO('#0E4F7A', '#fff', P.grid)}More</a></div>
+  </section>
+  <section class="adslot" id="promo-wrap" aria-label="Advertising">
+    <div class="promo" id="promo">${feat.map(b => { const c = cat(b.cat); return `<div class="pcard" data-href="#biz-${b.id}"><span class="who">${c.n}</span><span class="tag">Ad · Sample</span><h3>${esc(b.name.replace(/ (Pte Ltd|Sdn Bhd)$/, ''))}</h3><div class="bot"><span class="dur">${IC.pin} ${esc(b.area)}</span><span class="from">★<b>${b.rating}</b></span></div></div>`; }).join('')}</div>
+    <div class="dots" id="promo-dots">${feat.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>
+  </section>`;
+};
+V.cats = () => `${portPills()}
+  <div class="tiles">${CATS.map(c => `<a class="tile" href="#dir-${c.k}"><span class="ti" style="background:${c.b === '#fff' ? 'var(--teal-soft)' : c.b};color:${c.c}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${c.i}</svg></span><b>${c.n}</b><span>${bizIn(c.k, S.port).length} companies · ${c.s}</span></a>`).join('')}</div>
+  <div class="card row" style="flex-wrap:nowrap"><span class="pill sea">Coming soon</span><span class="small muted">Port Klang and Batam, then more ports.</span></div>`;
+V.dir = k => {
+  const c = cat(k); if (!c) return V.notfound();
+  let rs = bizIn(k, S.port);
+  rs = rs.slice().sort((a, b) => S.dsort === 'rating' ? b.rating - a.rating : S.dsort === 'name' ? a.name.localeCompare(b.name) : (b.featured - a.featured) || (b.verified - a.verified) || b.rating - a.rating);
+  return `<div><h1>${c.n}</h1><div class="small muted">${c.s}</div></div>
+  ${portPills()}
+  <div class="row between"><span class="small muted">${rs.length} companies</span><select class="mini" data-ch="dSort" aria-label="Sort"><option value="featured" ${S.dsort === 'featured' ? 'selected' : ''}>Recommended</option><option value="rating" ${S.dsort === 'rating' ? 'selected' : ''}>Top rated</option><option value="name" ${S.dsort === 'name' ? 'selected' : ''}>A to Z</option></select></div>
+  <div class="stack">${rs.map(bCard).join('') || '<div class="empty">No companies here yet.</div>'}</div>
+  <a class="card row link" href="#account" style="text-decoration:none;color:var(--ink);flex-wrap:nowrap">${DUO('#1670A6', '#E4F1FA', P.plus)}<span><b class="small">Is your company missing?</b><br><span class="xs muted">List it free in 2 minutes</span></span></a>`;
+};
+const miniMap = (pts, sel, h = 300) => {
+  const x0 = 103.50, x1 = 104.20, y0 = 1.20, y1 = 1.56; const W = 640, H = Math.round(W * (y1 - y0) / (x1 - x0) * 1.0);
+  const X = lon => (lon - x0) / (x1 - x0) * W, Y = lat => (y1 - lat) / (y1 - y0) * H;
+  const poly = arr => arr.map(([lo, la]) => `${X(lo).toFixed(0)},${Y(la).toFixed(0)}`).join(' ');
+  const sgIsl = [[103.62,1.33],[103.66,1.36],[103.70,1.40],[103.76,1.44],[103.82,1.46],[103.88,1.42],[103.95,1.40],[104.03,1.39],[104.05,1.35],[103.99,1.32],[103.92,1.30],[103.86,1.28],[103.80,1.26],[103.72,1.27],[103.66,1.28]];
+  const johor = [[103.50,1.56],[103.50,1.40],[103.54,1.34],[103.58,1.39],[103.64,1.44],[103.72,1.46],[103.78,1.475],[103.85,1.47],[103.92,1.445],[104.00,1.44],[104.08,1.40],[104.15,1.36],[104.20,1.34],[104.20,1.56]];
+  const batam = [[103.90,1.20],[103.95,1.17],[104.10,1.17],[104.20,1.20],[104.20,1.20]];
+  return `<div class="mapbox"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Schematic map of Johor and Singapore">
+    <rect width="${W}" height="${H}" fill="var(--water)"/>
+    <polygon points="${poly(johor)}" fill="var(--land)" stroke="#cfd8cc"/><polygon points="${poly(sgIsl)}" fill="var(--land)" stroke="#cfd8cc"/><polygon points="${poly(batam)}" fill="var(--land)"/>
+    <text x="${X(103.66)}" y="${Y(1.52)}" font-size="16" fill="#7a8a78" font-weight="600">JOHOR</text><text x="${X(103.80)}" y="${Y(1.355)}" font-size="16" fill="#7a8a78" font-weight="600">SINGAPORE</text><text x="${X(104.02)}" y="${Y(1.205)}" font-size="13" fill="#7a8a78">Batam (soon)</text>
+    ${pts.map(b => `<g data-act="mapPick" data-b="${b.id}" style="cursor:pointer" transform="translate(${X(b.lon).toFixed(1)} ${Y(b.lat).toFixed(1)})"><circle r="${sel === b.id ? 11 : 6}" fill="${cat(b.cat).c}" stroke="#fff" stroke-width="2.5"/></g>`).join('')}
+  </svg></div>`;
+};
+V.map = () => {
+  const pts = DIR.filter(b => (S.mapCat === 'all' || b.cat === S.mapCat) && (S.port === 'all' || b.port === S.port));
+  const sel = S.mapSel && biz(S.mapSel);
+  return `${portPills()}
+  <div class="chips scroll"><button class="chip ${S.mapCat === 'all' ? 'on' : ''}" data-act="mapCat" data-k="all">All</button>${CATS.map(c => `<button class="chip ${S.mapCat === c.k ? 'on' : ''}" data-act="mapCat" data-k="${c.k}">${c.n}</button>`).join('')}</div>
+  ${miniMap(pts, S.mapSel)}
+  <div class="xs muted">Schematic map with sample locations. Tap a dot.</div>
+  ${sel ? bCard(sel) : `<div class="empty">${pts.length} companies shown. Tap a dot to see one.</div>`}`;
+};
+V.biz = id => {
+  const b = biz(id); if (!b) return V.notfound(); const c = cat(b.cat);
+  const similar = DIR.filter(x => x.cat === b.cat && x.id !== b.id && x.port === b.port).slice(0, 3);
+  return `<section class="card stack">
+    <div class="row" style="flex-wrap:nowrap;align-items:flex-start">${bAvatar(b)}<div style="flex:1;min-width:0"><div class="eyebrow">${c.n}</div><div class="row" style="gap:6px"><h1 style="font-size:19px">${esc(b.name)}</h1></div>
+      <div class="row" style="gap:6px;margin-top:4px">${bVer(b)}${b.featured ? '<span class="pill feat">Featured</span>' : ''}<span class="small"><span class="stars">★</span> ${b.rating} <span class="muted">(${b.reviews})</span></span></div></div>
+      <button class="savebtn ${S.saved.has(b.id) ? 'on' : ''}" data-act="toggleSave" data-b="${b.id}" aria-label="Save">${heart(S.saved.has(b.id))}</button></div>
+    <div class="meta">${IC.pin} ${esc(b.area)}, ${PORTS[b.port].n} · ${IC.clock} ${esc(b.hours)}</div>
+    <div class="ctas"><button class="btn primary" data-act="contact" data-how="WhatsApp">${IC.wa} WhatsApp</button><button class="btn" data-act="contact" data-how="Call">${IC.phone} Call</button><button class="btn" data-act="contact" data-how="Email">${IC.mail} Email</button></div>
+  </section>
+  <section class="stack"><h2>Services</h2><div class="chips">${b.svc.map(s => `<span class="chip" style="cursor:default">${esc(s)}</span>`).join('')}${b.more ? `<a class="chip" href="#dir-${b.more}" style="text-decoration:none">Also: ${cat(b.more).n}</a>` : ''}</div></section>
+  <section class="card stack"><h3>About</h3><div class="small">${esc(b.name.replace(/ (Pte Ltd|Sdn Bhd)$/, ''))} has provided ${c.n.toLowerCase()} services in ${esc(b.area)} since ${b.since}, covering ${esc(b.ports.join(', '))}.</div>
+    <div class="specs"><div><span>Founded</span><span>${b.since}</span></div><div><span>Team size</span><span>${b.staff}</span></div><div><span>Ports covered</span><span>${esc(b.ports.join(', '))}</span></div><div><span>Registration</span><span>${esc(b.reg)}</span></div></div>
+    <div class="xs muted">Phone ${esc(b.phone)} · sample details</div></section>
+  <section class="stack"><h2>Location</h2>${miniMap([b], b.id)}</section>
+  ${similar.length ? `<section class="stack"><div class="sect-head"><h2>Similar in ${PORTS[b.port].n}</h2><a href="#dir-${b.cat}">See all</a></div>${similar.map(bCard).join('')}</section>` : ''}`;
+};
+V.saved = () => { const rs = DIR.filter(b => S.saved.has(b.id)); return `<div class="small muted">Companies you save show up here, so you can contact them again quickly.</div><div class="stack">${rs.map(bCard).join('') || '<div class="empty">Nothing saved yet. Tap the heart on any company.</div>'}</div>`; };
+V.search = () => {
+  const t = (S.q || '').toLowerCase().trim();
+  const rs = t ? DIR.filter(b => [b.name, b.area, PORTS[b.port].n, cat(b.cat).n, ...b.svc].join(' ').toLowerCase().includes(t) && (S.port === 'all' || b.port === S.port)) : [];
+  const cs = t ? CATS.filter(c => (c.n + ' ' + c.s).toLowerCase().includes(t)) : [];
+  return `<div class="field"><label for="q">Search companies and services</label><input id="q" placeholder="Try: bunkering, Pasir Gudang, dry docking" data-ch="qSearch" value="${esc(S.q || '')}"></div>
+  ${portPills()}
+  ${t ? `${cs.length ? `<div class="chips">${cs.map(c => `<a class="chip" href="#dir-${c.k}" style="text-decoration:none">${c.n}</a>`).join('')}</div>` : ''}<div class="small muted">${rs.length} companies</div><div class="stack">${rs.slice(0, 30).map(bCard).join('') || '<div class="empty">No matches. Try a service, like towage.</div>'}</div>`
+  : `<div class="tiles">${CATS.slice(0, 6).map(c => `<a class="tile" href="#dir-${c.k}"><b>${c.n}</b><span>${c.s}</span></a>`).join('')}</div>`}`;
+};
+V.account = () => `
+  <section class="card stack" style="background:var(--navy);color:#fff"><h2 style="color:#fff">List your company</h2><div class="small" style="opacity:.85">Get found by ship owners, operators and cargo owners across Johor and Singapore. Basic listings are free.</div><button class="btn" data-act="listSheet" style="background:#fff;color:var(--navy)">Add my company</button></section>
+  <div class="menu">
+    <a href="#saved"><span class="mi">${IC.heart}</span>Saved companies<span class="chev">${S.saved.size} ›</span></a>
+    <a href="#cats"><span class="mi">${IC.grid}</span>All services<span class="chev">›</span></a>
+    <a href="#dplans"><span class="mi">${IC.spark}</span>Featured listings and ads<span class="chev">›</span></a>
+  </div>
+  <section class="card stack"><h3>Coming next</h3><div class="small muted">Port Klang and Batam listings, then quotes, vessel sales, chartering and container space in a later phase.</div></section>
+  <div class="demo-note">Prototype with sample companies. Nothing is saved.</div>`;
+V.dplans = () => `<h1>Free to list. Pay to stand out.</h1>
+  <div class="card stack"><div class="row between"><h3>Basic</h3><b>Free</b></div><div class="small muted">Company page, services, contacts and map pin.</div></div>
+  <div class="card stack"><div class="row between"><h3>Verified</h3><b>SGD 29 / mo</b></div><div class="small muted">Verified badge after a UEN or SSM check, photos, and higher in results.</div></div>
+  <div class="card stack" style="outline:2px solid var(--amber)"><div class="row between"><h3>Featured</h3><b>SGD 99 / mo</b></div><div class="small muted">Top of your category, a Featured tag, and a spot in the Home ad carousel.</div></div>
+  <div class="card stack"><div class="row between"><h3>Home banner</h3><b>From SGD 300 / mo</b></div><div class="small muted">Banner in the ad slot above the menu, by port.</div></div>
+  <div class="demo-note">Sample prices for discussion.</div>`;
+
 /* ---------- router ---------- */
 const route = () => {
   const h = (location.hash || '#home').slice(1) || 'home';
-  const m = h.match(/^(vessel|ch|slot|thread|deal|company)-(.+)$/);
+  const m = h.match(/^(vessel|ch|slot|thread|deal|company|dir|biz)-(.+)$/);
   clearInterval(aisTimer);
   let html;
   if (m) html = V[m[1]](m[2]); else html = (V[h] || V.notfound)();
@@ -1359,6 +1548,26 @@ const F = {
     go(k === 'sale' ? `#vessel-${l.id}` : k === 'charter' ? `#ch-${l.id}` : k === 'space' ? `#slot-${l.id}` : k === 'req' ? '#charter' : '#account');
     if (k === 'req') { S.cf.tab = 'reqs'; rerender(); } }
 };
+Object.assign(A, {
+  toggleSave: d => { S.saved.has(d.b) ? S.saved.delete(d.b) : S.saved.add(d.b); toast(S.saved.has(d.b) ? 'Saved' : 'Removed from saved'); rerender(); },
+  setPort: d => { S.port = d.p; S.mapSel = null; rerender(); },
+  mapCat: d => { S.mapCat = d.k; S.mapSel = null; rerender(); },
+  mapPick: d => { S.mapSel = d.b; rerender(); },
+  contact: d => toast(`${d.how} opens here in the real app. Sample company.`),
+  listSheet: () => openSheet(`<h2>Add your company</h2><form class="stack" data-form="listCo">
+    <div class="field"><label for="lc-n">Company name</label><input id="lc-n" required placeholder="e.g. Selat Marine Services Sdn Bhd"></div>
+    <div class="fgrid"><div class="field"><label for="lc-c">Main service</label><select id="lc-c">${CATS.map(c => `<option value="${c.k}">${c.n}</option>`).join('')}</select></div>
+    <div class="field"><label for="lc-a">Location</label><select id="lc-a">${Object.keys(AREAS).map(a => `<option>${a}</option>`).join('')}</select></div></div>
+    <div class="fgrid"><div class="field"><label for="lc-r">UEN or SSM no.</label><input id="lc-r" placeholder="For the verified badge"></div><div class="field"><label for="lc-w">WhatsApp</label><input id="lc-w" inputmode="tel" placeholder="+60 or +65"></div></div>
+    <button class="btn primary block">Submit listing</button><div class="xs muted">We check the registration before the verified badge shows.</div></form>`)
+});
+F.listCo = () => {
+  const n = $('#lc-n').value.trim(); if (!n) return; const a = $('#lc-a').value; const A0 = AREAS[a];
+  const b = {id: `B${DIR.length + 1}`, name: n, cat: $('#lc-c').value, port: A0.p, area: a, lon: A0.lon, lat: A0.lat, svc: SERVICES[$('#lc-c').value].slice(0, 3), more: null, verified: false, featured: false, rating: 5.0, reviews: 0, since: 2026, staff: '1–10', hours: 'Mon–Fri 9am–6pm', phone: $('#lc-w').value || '-', reg: $('#lc-r').value || 'Pending', ports: [PORTS[A0.p].n], color: COLORS[DIR.length % COLORS.length]};
+  DIR.push(b); closeSheet(); toast('Listed. Verification takes 1 to 2 working days.'); go(`#biz-${b.id}`);
+};
+document.addEventListener('change', e => { if (e.target.dataset.ch === 'dSort') { S.dsort = e.target.value; rerender(); } });
+
 document.addEventListener('click', e => {
   const a = e.target.closest('[data-act]');
   if (a) { const fn = A[a.dataset.act]; if (fn) { if (a.tagName === 'A' || a.dataset.act === 'payopt') {} ; if (a.tagName === 'A') e.preventDefault(); fn(a.dataset, a, e); e.stopPropagation(); return; } }
@@ -1379,5 +1588,6 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#sheet
 route();
 })();
 </script>
+
 <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{}));}</script>
 </body></html>
